@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.4</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.5</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -160,7 +160,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.4</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.5</span>
         </div>
       </div>
 
@@ -219,7 +219,7 @@
           <div class="space-y-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-black tracking-wide">
-                <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.4
+                <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.5
               </span>
               <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">465 忍者</span>
               <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">57 秘卷 · 59 通灵</span>
@@ -1134,6 +1134,13 @@
       peer: null,
       peerConn: null,
       peerCode: '',
+      ws: null,
+      wsHeartbeat: null,
+      wsReconnectTimer: null,
+      transport: '', // 'cf' | 'mqtt'
+      brokerIdx: 0,
+      role: '',
+      manualClose: false,
       aiTimer: null,
     };
 
@@ -1547,14 +1554,15 @@
         try { net.bc.postMessage(payload); } catch (_) {}
       } else if (net.mode === 'webrtc' && net.dc && net.dc.readyState === 'open') {
         try { net.dc.send(JSON.stringify(payload)); } catch (_) {}
-      } else if (net.mode === 'peer' && net.mqtt && net.mqtt.connected && net.peerCode) {
-        try {
-          net.mqtt.publish(
-            MQTT_TOPIC_PREFIX + net.peerCode,
-            JSON.stringify({ _from: net.clientId, payload }),
-            { qos: 1 }
-          );
-        } catch (_) {}
+      } else if (net.mode === 'peer' && net.peerCode) {
+        const packet = JSON.stringify({ _from: net.clientId, payload });
+        if (net.ws && net.ws.readyState === WebSocket.OPEN) {
+          try { net.ws.send(packet); } catch (_) {}
+        } else if (net.mqtt && net.mqtt.connected) {
+          try {
+            net.mqtt.publish(MQTT_TOPIC_PREFIX + net.peerCode, packet, { qos: 1 });
+          } catch (_) {}
+        }
       }
     }
 
@@ -3413,8 +3421,20 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       if (net.bc) { try { net.bc.close(); } catch (_) {} net.bc = null; }
       if (net.dc) { try { net.dc.close(); } catch (_) {} net.dc = null; }
       if (net.pc) { try { net.pc.close(); } catch (_) {} net.pc = null; }
+      net.manualClose = true;
       if (net.joinRetryTimer) { clearInterval(net.joinRetryTimer); net.joinRetryTimer = null; }
       if (net.joinTimeoutTimer) { clearTimeout(net.joinTimeoutTimer); net.joinTimeoutTimer = null; }
+      if (net.wsHeartbeat) { clearInterval(net.wsHeartbeat); net.wsHeartbeat = null; }
+      if (net.wsReconnectTimer) { clearTimeout(net.wsReconnectTimer); net.wsReconnectTimer = null; }
+      if (net.ws) {
+        try {
+          if (net.ws.readyState === WebSocket.OPEN && net.peerCode) {
+            net.ws.send(JSON.stringify({ _from: net.clientId, _sys: 'LEAVE' }));
+          }
+          net.ws.close(1000, 'leave');
+        } catch (_) {}
+        net.ws = null;
+      }
       if (net.mqtt) {
         try {
           if (net.mqtt.connected && net.peerCode) {
@@ -3424,6 +3444,9 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         } catch (_) {}
         net.mqtt = null;
       }
+      net.transport = '';
+      net.brokerIdx = 0;
+      net.role = '';
       net.peerCode = '';
       if (net.aiTimer) { clearTimeout(net.aiTimer); net.aiTimer = null; }
       net.connected = false;
@@ -3669,7 +3692,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v1.6.4 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v1.6.5 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function renderLobbyState() {
       const p1In = document.getElementById('lobbyP1Name');
@@ -4906,10 +4929,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.4', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.5', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v1.6.4`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v1.6.5`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -4924,7 +4947,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v1.6.4 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v1.6.5 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5127,11 +5150,12 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 12. 4 位房间号国内极速秒联（基于 WSS 实时中继通道，手机 4G/5G/校园网 100% 互通）
+    // 12. 4 位房间号专属极速秒联（Cloudflare 443 端口 WSS 主通道 + 双节点自动容灾）
     // =========================================================================
+    const CF_WS_ENDPOINT = 'wss://ws.narutobp.com';
     const MQTT_BROKERS = [
-      { url: 'wss://broker-cn.emqx.io:8084/mqtt', label: '国内极速节点' },
-      { url: 'wss://broker.emqx.io:8084/mqtt', label: '全球备用节点' },
+      { url: 'wss://broker-cn.emqx.io:8084/mqtt', label: '国内备用通道' },
+      { url: 'wss://broker.emqx.io:8084/mqtt', label: '全球备用通道' },
     ];
     const MQTT_TOPIC_PREFIX = 'narutobp_v161/room/';
 
@@ -5148,14 +5172,209 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       pill.textContent = text;
     }
 
-    function connectRoomBroker(code, role, brokerIdx = 0) {
+    function sendPeerRaw(pkt) {
+      if (net.mode !== 'peer' || !net.peerCode) return;
+      const raw = JSON.stringify(pkt);
+      if (net.ws && net.ws.readyState === WebSocket.OPEN) {
+        try { net.ws.send(raw); } catch (_) {}
+      } else if (net.mqtt && net.mqtt.connected) {
+        try { net.mqtt.publish(MQTT_TOPIC_PREFIX + net.peerCode, raw, { qos: 1 }); } catch (_) {}
+      }
+    }
+
+    function handleRoomPacket(rawText, code, role, channelLabel) {
+      let pkt = null;
+      try { pkt = JSON.parse(rawText); } catch (_) { return; }
+      if (!pkt || pkt._from === net.clientId) return;
+
+      if (pkt._sys === 'JOIN' && role === 'p1') {
+        net.connected = true;
+        sendPeerRaw({ _from: net.clientId, _sys: 'WELCOME' });
+        setPeerStatus(`房间 ${code} 已连接（${channelLabel}）`, 'emerald');
+        updateConnectionBadge();
+        closeModal('roomModal');
+        showToast(`玩家 2 已加入房间 ${code}！实时同步已开启`, 'success');
+        SoundFX.win();
+        syncSend({ type: 'HELLO' });
+        syncSend({ type: 'STATE_SYNC', state, screen: ui.screen });
+        renderAll();
+        return;
+      }
+
+      if (pkt._sys === 'RESUME' && role === 'p1') {
+        net.connected = true;
+        sendPeerRaw({ _from: net.clientId, _sys: 'WELCOME' });
+        syncSend({ type: 'STATE_SYNC', state, screen: ui.screen });
+        setPeerStatus(`房间 ${code} 已恢复连接（${channelLabel}）`, 'emerald');
+        updateConnectionBadge();
+        return;
+      }
+
+      if (pkt._sys === 'WELCOME' && role === 'p2') {
+        if (net.joinRetryTimer) { clearInterval(net.joinRetryTimer); net.joinRetryTimer = null; }
+        if (net.joinTimeoutTimer) { clearTimeout(net.joinTimeoutTimer); net.joinTimeoutTimer = null; }
+        if (!net.connected) {
+          net.connected = true;
+          setPeerStatus(`房间 ${code} 已连接（${channelLabel}）`, 'emerald');
+          updateConnectionBadge();
+          closeModal('roomModal');
+          showToast(`已成功加入房间 ${code}！实时同步已开启`, 'success');
+          SoundFX.win();
+          syncSend({ type: 'HELLO' });
+          renderAll();
+        }
+        return;
+      }
+
+      if (pkt._sys === 'LEAVE') {
+        net.connected = false;
+        setPeerStatus('对手已离开或断线', 'rose');
+        updateConnectionBadge();
+        showToast('对手已断开联机连接', 'error');
+        return;
+      }
+
+      if (pkt.payload) {
+        handleIncomingMessage(pkt.payload);
+      }
+    }
+
+    function connectCloudflareRelay(code, role, isReconnect = false) {
+      if (!window.WebSocket) {
+        connectRoomBroker(code, role, 0);
+        return;
+      }
+      const clientId = net.clientId || ('nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36));
+      net.clientId = clientId;
+      net.transport = 'cf';
+      net.role = role;
+      const wsUrl = `${CF_WS_ENDPOINT}/?room=${encodeURIComponent(code)}&clientId=${encodeURIComponent(clientId)}&role=${encodeURIComponent(role)}`;
+
+      let settled = false;
+      let ws = null;
+      try {
+        ws = new WebSocket(wsUrl);
+      } catch (_) {
+        connectRoomBroker(code, role, 0);
+        return;
+      }
+      net.ws = ws;
+
+      const connectTimer = setTimeout(() => {
+        if (!settled && net.ws === ws) {
+          try { ws.close(); } catch (_) {}
+          net.ws = null;
+          setPeerStatus('专属通道繁忙，切换备用通道...', 'amber');
+          connectRoomBroker(code, role, 0);
+        }
+      }, 4200);
+
+      ws.onopen = () => {
+        if (net.ws !== ws) return;
+        settled = true;
+        clearTimeout(connectTimer);
+
+        if (net.wsHeartbeat) clearInterval(net.wsHeartbeat);
+        net.wsHeartbeat = setInterval(() => {
+          if (net.ws === ws && ws.readyState === WebSocket.OPEN) {
+            try { ws.send('ping'); } catch (_) {}
+          }
+        }, 25000);
+
+        if (role === 'p1') {
+          document.getElementById('peerHostCodeBox')?.classList.remove('hidden');
+          const disp = document.getElementById('peerHostCodeDisplay');
+          if (disp) disp.textContent = code;
+          if (!isReconnect) {
+            setPeerStatus(`等待玩家 2 输入 ${code}（专属通道）`, 'amber');
+            updateConnectionBadge();
+            SoundFX.pick();
+            showToast(`房间 ${code} 已创建（专属极速通道）！`, 'success');
+          } else if (net.connected) {
+            setPeerStatus(`房间 ${code} 已恢复连接（专属通道）`, 'emerald');
+            syncSend({ type: 'STATE_SYNC', state, screen: ui.screen });
+          }
+        } else {
+          if (isReconnect && net.connected) {
+            sendPeerRaw({ _from: clientId, _sys: 'RESUME' });
+            setPeerStatus(`房间 ${code} 已恢复连接（专属通道）`, 'emerald');
+            return;
+          }
+          setPeerStatus(`已连入专属通道，正在呼叫房间 ${code}...`, 'amber');
+          const sendJoin = () => {
+            if (net.ws === ws && ws.readyState === WebSocket.OPEN && !net.connected) {
+              sendPeerRaw({ _from: clientId, _sys: 'JOIN' });
+            }
+          };
+          sendJoin();
+          if (net.joinRetryTimer) clearInterval(net.joinRetryTimer);
+          net.joinRetryTimer = setInterval(sendJoin, 1500);
+          if (net.joinTimeoutTimer) clearTimeout(net.joinTimeoutTimer);
+          net.joinTimeoutTimer = setTimeout(() => {
+            if (net.mode === 'peer' && !net.connected && net.ws === ws) {
+              if (net.joinRetryTimer) { clearInterval(net.joinRetryTimer); net.joinRetryTimer = null; }
+              setPeerStatus('未收到房主响应', 'rose');
+              showToast(`未找到房间 ${code}，请确认房主已先点「创建房间」且未关闭页面`, 'error');
+            }
+          }, 9500);
+        }
+      };
+
+      ws.onmessage = (evt) => {
+        if (net.ws !== ws) return;
+        const text = typeof evt.data === 'string' ? evt.data : '';
+        if (!text || text === 'pong') return;
+        handleRoomPacket(text, code, role, '专属通道');
+      };
+
+      ws.onerror = () => {
+        if (!settled && net.ws === ws) {
+          clearTimeout(connectTimer);
+          net.ws = null;
+          setPeerStatus('专属通道不可达，切换备用通道...', 'amber');
+          connectRoomBroker(code, role, 0);
+        }
+      };
+
+      ws.onclose = () => {
+        if (net.wsHeartbeat) { clearInterval(net.wsHeartbeat); net.wsHeartbeat = null; }
+        if (net.ws !== ws) return;
+        net.ws = null;
+        if (!settled) {
+          clearTimeout(connectTimer);
+          setPeerStatus('专属通道不可达，切换备用通道...', 'amber');
+          connectRoomBroker(code, role, 0);
+          return;
+        }
+        if (!net.manualClose && net.mode === 'peer' && net.peerCode === code) {
+          setPeerStatus('连接波动，正在自动重连...', 'amber');
+          if (net.wsReconnectTimer) clearTimeout(net.wsReconnectTimer);
+          net.wsReconnectTimer = setTimeout(() => {
+            if (!net.manualClose && net.mode === 'peer' && net.peerCode === code && !net.ws) {
+              connectCloudflareRelay(code, role, true);
+            }
+          }, 1800);
+        }
+      };
+    }
+
+    function connectRoomBroker(code, role, brokerIdx = 0, triedBrokers = new Set()) {
       if (typeof window.mqtt === 'undefined') {
         setPeerStatus('联机库未加载', 'rose');
         showToast('联机组件未加载完成，请刷新页面重试或展开下方手动邀请码备用', 'error');
         return;
       }
+      if (net.mqtt) {
+        try { net.mqtt.end(true); } catch (_) {}
+        net.mqtt = null;
+      }
       const broker = MQTT_BROKERS[brokerIdx] || MQTT_BROKERS[0];
-      const clientId = 'nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      triedBrokers.add(brokerIdx);
+      net.transport = 'mqtt';
+      net.brokerIdx = brokerIdx;
+      net.role = role;
+
+      const clientId = net.clientId || ('nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36));
       net.clientId = clientId;
       const topic = MQTT_TOPIC_PREFIX + code;
       let settled = false;
@@ -5163,19 +5382,25 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const client = window.mqtt.connect(broker.url, {
         clientId,
         clean: true,
-        connectTimeout: 6500,
+        connectTimeout: 5500,
         reconnectPeriod: 3000,
         keepalive: 25,
       });
       net.mqtt = client;
 
+      const nextUntried = () => MQTT_BROKERS.findIndex((_, i) => !triedBrokers.has(i));
+
       const fallbackTimer = setTimeout(() => {
-        if (!settled && brokerIdx + 1 < MQTT_BROKERS.length && net.mqtt === client) {
+        const nxt = nextUntried();
+        if (!settled && nxt !== -1 && net.mqtt === client) {
           try { client.end(true); } catch (_) {}
-          setPeerStatus(`切换${MQTT_BROKERS[brokerIdx + 1].label}...`, 'amber');
-          connectRoomBroker(code, role, brokerIdx + 1);
+          setPeerStatus(`切换${MQTT_BROKERS[nxt].label}...`, 'amber');
+          connectRoomBroker(code, role, nxt, triedBrokers);
+        } else if (!settled && net.mqtt === client) {
+          setPeerStatus('网络拦截了联机端口', 'rose');
+          showToast('无法连接联机通道（可能被网络/防火墙拦截），请切换流量或展开下方手动邀请码', 'error');
         }
-      }, 6800);
+      }, 6000);
 
       client.on('connect', () => {
         if (net.mqtt !== client) return;
@@ -5195,7 +5420,12 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
             SoundFX.pick();
             showToast(`房间 ${code} 已创建（${broker.label}）！发给好友即可秒进`, 'success');
           } else {
-            setPeerStatus(`已连入通道，正在呼叫房间 ${code}...`, 'amber');
+            if (net.connected) {
+              sendPeerRaw({ _from: clientId, _sys: 'RESUME' });
+              setPeerStatus(`房间 ${code} 已恢复连接（${broker.label}）`, 'emerald');
+              return;
+            }
+            setPeerStatus(`正在 ${broker.label} 呼叫房间 ${code}...`, 'amber');
             const sendJoin = () => {
               if (net.mqtt === client && client.connected && !net.connected) {
                 client.publish(topic, JSON.stringify({ _from: clientId, _sys: 'JOIN' }), { qos: 1 });
@@ -5203,74 +5433,37 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
             };
             sendJoin();
             if (net.joinRetryTimer) clearInterval(net.joinRetryTimer);
-            net.joinRetryTimer = setInterval(sendJoin, 1800);
+            net.joinRetryTimer = setInterval(sendJoin, 1500);
             if (net.joinTimeoutTimer) clearTimeout(net.joinTimeoutTimer);
             net.joinTimeoutTimer = setTimeout(() => {
               if (net.mode === 'peer' && !net.connected && net.mqtt === client) {
                 if (net.joinRetryTimer) { clearInterval(net.joinRetryTimer); net.joinRetryTimer = null; }
-                setPeerStatus('未收到房主响应', 'rose');
-                showToast(`未找到房间 ${code}，请确认房主已先点「创建房间」且未关闭页面`, 'error');
+                const nxt = nextUntried();
+                if (nxt !== -1) {
+                  setPeerStatus(`未找到，自动切换${MQTT_BROKERS[nxt].label}...`, 'amber');
+                  connectRoomBroker(code, role, nxt, triedBrokers);
+                } else {
+                  setPeerStatus('未收到房主响应', 'rose');
+                  showToast(`未找到房间 ${code}，请确认房主已先点「创建房间」且未关闭页面`, 'error');
+                }
               }
-            }, 10500);
+            }, 4500);
           }
         });
       });
 
       client.on('message', (_topic, rawBuf) => {
         if (net.mqtt !== client) return;
-        let pkt = null;
-        try { pkt = JSON.parse(rawBuf.toString()); } catch (_) { return; }
-        if (!pkt || pkt._from === clientId) return;
-
-        if (pkt._sys === 'JOIN' && role === 'p1') {
-          net.connected = true;
-          client.publish(topic, JSON.stringify({ _from: clientId, _sys: 'WELCOME' }), { qos: 1 });
-          setPeerStatus(`房间 ${code} 已连接（${broker.label}）`, 'emerald');
-          updateConnectionBadge();
-          closeModal('roomModal');
-          showToast(`玩家 2 已加入房间 ${code}！实时同步已开启`, 'success');
-          SoundFX.win();
-          syncSend({ type: 'HELLO' });
-          syncSend({ type: 'STATE_SYNC', state, screen: ui.screen });
-          renderAll();
-          return;
-        }
-
-        if (pkt._sys === 'WELCOME' && role === 'p2') {
-          if (net.joinRetryTimer) { clearInterval(net.joinRetryTimer); net.joinRetryTimer = null; }
-          if (net.joinTimeoutTimer) { clearTimeout(net.joinTimeoutTimer); net.joinTimeoutTimer = null; }
-          if (!net.connected) {
-            net.connected = true;
-            setPeerStatus(`房间 ${code} 已连接（${broker.label}）`, 'emerald');
-            updateConnectionBadge();
-            closeModal('roomModal');
-            showToast(`已成功加入房间 ${code}！实时同步已开启`, 'success');
-            SoundFX.win();
-            syncSend({ type: 'HELLO' });
-            renderAll();
-          }
-          return;
-        }
-
-        if (pkt._sys === 'LEAVE') {
-          net.connected = false;
-          setPeerStatus('对手已离开房间', 'rose');
-          updateConnectionBadge();
-          showToast('对手已断开联机连接', 'error');
-          return;
-        }
-
-        if (pkt.payload) {
-          handleIncomingMessage(pkt.payload);
-        }
+        handleRoomPacket(rawBuf.toString(), code, role, broker.label);
       });
 
       client.on('error', () => {
-        if (!settled && brokerIdx + 1 < MQTT_BROKERS.length && net.mqtt === client) {
+        const nxt = nextUntried();
+        if (!settled && nxt !== -1 && net.mqtt === client) {
           clearTimeout(fallbackTimer);
           try { client.end(true); } catch (_) {}
-          setPeerStatus(`切换${MQTT_BROKERS[brokerIdx + 1].label}...`, 'amber');
-          connectRoomBroker(code, role, brokerIdx + 1);
+          setPeerStatus(`切换${MQTT_BROKERS[nxt].label}...`, 'amber');
+          connectRoomBroker(code, role, nxt, triedBrokers);
         }
       });
     }
@@ -5278,33 +5471,52 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     function createPeer4DigitRoom() {
       disconnectNet();
       const code = String(1000 + Math.floor(Math.random() * 9000));
+      net.manualClose = false;
       net.mode = 'peer';
       net.myPlayer = 'p1';
       net.peerCode = code;
       net.connected = false;
-      setPeerStatus('正在连接国内极速通道...', 'amber');
+      net.clientId = 'nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      setPeerStatus('正在连接专属极速通道...', 'amber');
       updateConnectionBadge();
-      connectRoomBroker(code, 'p1', 0);
+      connectCloudflareRelay(code, 'p1', false);
     }
 
-    function joinPeer4DigitRoom(rawCode) {
+    function joinPeer4DigitRoom(rawCode, preferredBrokerIdx = -1) {
       const code = String(rawCode || '').replace(/\D/g, '').slice(0, 4);
       if (code.length !== 4) {
         showToast('请输入完整的 4 位数字房间号', 'error');
         return;
       }
       disconnectNet();
+      net.manualClose = false;
       net.mode = 'peer';
       net.myPlayer = 'p2';
       net.peerCode = code;
       net.connected = false;
+      net.clientId = 'nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
       setPeerStatus(`正在连接房间 ${code}...`, 'amber');
       updateConnectionBadge();
-      connectRoomBroker(code, 'p2', 0);
+      if (preferredBrokerIdx >= 0 && preferredBrokerIdx < MQTT_BROKERS.length) {
+        connectRoomBroker(code, 'p2', preferredBrokerIdx);
+      } else {
+        connectCloudflareRelay(code, 'p2', false);
+      }
     }
 
+    // 切后台返回时自动检查并恢复连接
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (net.manualClose || net.mode !== 'peer' || !net.peerCode || !net.role) return;
+      if (net.transport === 'cf' && (!net.ws || net.ws.readyState !== WebSocket.OPEN)) {
+        connectCloudflareRelay(net.peerCode, net.role, true);
+      } else if (net.transport === 'mqtt' && net.mqtt && net.mqtt.connected && net.connected && net.role === 'p2') {
+        sendPeerRaw({ _from: net.clientId, _sys: 'RESUME' });
+      }
+    });
 
-    // === v1.6.4 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+
+    // === v1.6.5 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -5536,7 +5748,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v1.6.4 新增按钮与大厅事件绑定
+      // v1.6.5 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -5586,7 +5798,9 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       document.getElementById('btnSurrenderRed')?.addEventListener('click', () => openSurrenderConfirm('red'));
       document.getElementById('btnPeerCreate')?.addEventListener('click', () => createPeer4DigitRoom());
       document.getElementById('btnPeerJoin')?.addEventListener('click', () => {
-        joinPeer4DigitRoom(document.getElementById('peerJoinCodeInput')?.value || '');
+        const pref = typeof window.__preferredBrokerIdx === 'number' ? window.__preferredBrokerIdx : -1;
+        window.__preferredBrokerIdx = -1;
+        joinPeer4DigitRoom(document.getElementById('peerJoinCodeInput')?.value || '', pref);
       });
       document.getElementById('peerJoinCodeInput')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -5601,17 +5815,21 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       document.getElementById('btnCopyPeerLink')?.addEventListener('click', () => {
         if (!net.peerCode) return;
         const base = window.location.href.split('?')[0].split('#')[0];
-        const url = base.startsWith('http') ? `${base}?room=${net.peerCode}` : net.peerCode;
+        const nodeParam = net.transport === 'mqtt' ? `&n=${net.brokerIdx}` : '';
+        const url = base.startsWith('http') ? `${base}?room=${net.peerCode}${nodeParam}` : net.peerCode;
         copyText(url, base.startsWith('http') ? '已复制直连邀请链接，发给好友点开即填房号！' : `已复制房间号：${net.peerCode}`);
       });
 
-      // 自动识别 ?room=XXXX 直连参数
+      // 自动识别 ?room=XXXX 直连参数（支持 &n=0/1 指定备用节点）
       try {
         const params = new URLSearchParams(window.location.search);
         const urlRoom = (params.get('room') || '').replace(/\D/g, '').slice(0, 4);
+        const nRaw = params.get('n');
+        const urlNode = nRaw !== null && /^[01]$/.test(nRaw) ? Number(nRaw) : -1;
         if (urlRoom.length === 4) {
           const inp = document.getElementById('peerJoinCodeInput');
           if (inp) inp.value = urlRoom;
+          if (urlNode >= 0) window.__preferredBrokerIdx = urlNode;
           switchModeTab('webrtc');
           openModal('roomModal');
           showToast(`已识别邀请房间号 ${urlRoom}，点击「输号秒进房间」即可加入！`, 'info');
