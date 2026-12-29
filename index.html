@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.02</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.03</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -171,7 +171,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.02</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.03</span>
         </div>
       </div>
 
@@ -228,7 +228,7 @@
       <div id="lobbyViewHome" class="flex flex-col items-center justify-center gap-5 sm:gap-7 min-h-[calc(100svh-8rem)]">
         <div class="text-center space-y-1.5">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] sm:text-[11px] font-black tracking-wide">
-            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.02
+            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.03
           </div>
           <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">选择模式，即刻开局</h2>
         </div>
@@ -304,7 +304,7 @@
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
               <h3 class="text-base sm:text-lg font-black text-white">武斗赛配置</h3>
             </div>
-            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.02</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.03</span>
           </div>
 
           <!-- 选择对战方式（2 张宽卡） -->
@@ -3961,7 +3961,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v2.02 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v2.03 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function setLobbyView(view) {
       ui.lobbyView = view;
@@ -5247,10 +5247,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.02', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.03', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v2.02`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v2.03`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -5265,7 +5265,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v2.02 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v2.03 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5872,7 +5872,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 13. v2.02 团队车轮战 (3v3 / 5v5 / 7v7 / 9v9) 与裁判席模块
+    // 13. v2.03 团队车轮战 (3v3 / 5v5 / 7v7 / 9v9) 与裁判席模块
     // =========================================================================
     let teamDraft = {
       size: 3,
@@ -6191,7 +6191,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       });
     }
 
-    // === v2.02 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+    // === v2.03 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -6219,7 +6219,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1500 });
       else setTimeout(run, 800);
     }
-    document.addEventListener('DOMContentLoaded', () => setTimeout(scheduleLobbyAvatarWarmup, 400));
+    // 已停用大厅自动预热 106 张头像，防止白烧 Cloudflare 每日免费额度
 
     function init() {
       let savedSettings = DEFAULT_SETTINGS;
@@ -6437,7 +6437,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v2.02 新增按钮与大厅事件绑定
+      // v2.03 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -6594,6 +6594,18 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       renderAll();
       restartTimer();
     }
+
+    
+    // 图片代理限流(429)自动无感回源兜底（防止额度用满时全站变白框）
+    document.addEventListener('error', (e) => {
+      const el = e.target;
+      if (!el || el.tagName !== 'IMG' || el.dataset.imgFb === '1') return;
+      const src = el.getAttribute('src') || '';
+      if (src.startsWith('https://img.narutobp.com/img/')) {
+        el.dataset.imgFb = '1';
+        el.src = src.replace('https://img.narutobp.com/img/', 'https://narutomobilehub.com/img/');
+      }
+    }, true);
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
