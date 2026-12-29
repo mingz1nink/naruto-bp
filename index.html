@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.6</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.00</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -169,7 +169,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.6</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.00</span>
         </div>
       </div>
 
@@ -226,7 +226,7 @@
       <div id="lobbyViewHome" class="flex flex-col items-center justify-center gap-5 sm:gap-7 min-h-[calc(100svh-8rem)]">
         <div class="text-center space-y-1.5">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] sm:text-[11px] font-black tracking-wide">
-            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.6
+            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.00
           </div>
           <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">选择模式，即刻开局</h2>
         </div>
@@ -259,8 +259,18 @@
           </button>
         </div>
 
+        <!-- 团队车轮战快捷入口（3v3 / 5v5 / 9v9 + 裁判席） -->
+        <button id="btnOpenTeamLobby" type="button" class="w-full max-w-[820px] rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-sky-950/55 via-slate-900/90 to-rose-950/55 hover:border-emerald-400/75 px-4 py-3 flex items-center justify-between gap-3 transition shadow-lg">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black shrink-0">NEW</span>
+            <span class="text-sm sm:text-base font-black text-white truncate">团队车轮战 · 3v3 / 5v5 / 9v9</span>
+            <span class="hidden sm:inline text-xs text-slate-300">全队共享忍者消耗 · 支持代操 · 独立裁判席</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+        </button>
+
         <!-- 底部极简快捷坞 -->
-        <div class="w-full max-w-[680px] rounded-2xl border border-arena-border/70 bg-slate-950/75 backdrop-blur-md px-3 py-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[11px] sm:text-xs">
+        <div class="w-full max-w-[680px] rounded-2xl border border-arena-border/70 bg-slate-950/75 px-3 py-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[11px] sm:text-xs">
           <button id="btnLobbyRoom" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sky-300 hover:bg-sky-500/15 font-bold transition">
             <i data-lucide="log-in" class="w-3.5 h-3.5"></i> 有房号？直接进房
           </button>
@@ -292,7 +302,7 @@
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
               <h3 class="text-base sm:text-lg font-black text-white">武斗赛配置</h3>
             </div>
-            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v1.6.6</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.00</span>
           </div>
 
           <!-- 选择对战方式（2 张宽卡） -->
@@ -515,11 +525,15 @@
     </div>
   </section>
 
+  <!-- 团队车轮战顶部存活与裁判席状态条 -->
+  <div id="teamStatusBar" class="hidden max-w-[1480px] w-full mx-auto px-3 sm:px-5 pt-2.5"></div>
+
   <!-- 主对战舞台 -->
   <main id="matchMain" class="hidden flex-1 max-w-[1480px] w-full mx-auto px-3 sm:px-5 py-3 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
 
     <!-- 左栏：1号位（蓝方）BP 面板 -->
     <aside class="lg:col-span-3 space-y-3 order-2 lg:order-1">
+      <div id="blueTeamRosterSide" class="hidden rounded-2xl border border-sky-500/35 bg-arena-panel/90 p-3 shadow-xl shadow-sky-950/20"></div>
       <div class="rounded-2xl border border-sky-500/30 bg-arena-panel/90 p-3.5 shadow-xl shadow-sky-950/20">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-sky-300 flex items-center gap-1.5">
@@ -571,6 +585,7 @@
 
     <!-- 右栏：2号位（红方）BP 面板 -->
     <aside class="lg:col-span-3 space-y-3 order-3">
+      <div id="redTeamRosterSide" class="hidden rounded-2xl border border-rose-500/35 bg-arena-panel/90 p-3 shadow-xl shadow-rose-950/20"></div>
       <div class="rounded-2xl border border-rose-500/30 bg-arena-panel/90 p-3.5 shadow-xl shadow-rose-950/20">
         <div class="flex items-center justify-between mb-2">
           <span class="text-xs font-bold text-rose-300 flex items-center gap-1.5">
@@ -646,7 +661,7 @@
   </section>
 
   <!-- 联机房间弹窗 -->
-  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -720,9 +735,18 @@
 
               <!-- 加入房间 -->
               <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/40 space-y-2 flex flex-col justify-between">
-                <div class="text-[11px] font-black text-rose-200">我是玩家 2（客机 · 首局 2 号位）</div>
+                <div class="text-[11px] font-black text-rose-200">加入房间（自由选队 / 裁判 / 观战）</div>
                 <div class="space-y-2">
                   <input id="peerJoinCodeInput" type="text" inputmode="numeric" maxlength="4" placeholder="输入4位房间号" class="w-full bg-slate-950 border border-rose-500/40 rounded-xl px-3 py-2 text-center text-lg font-black tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none focus:border-rose-400" />
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="peerJoinNameInput" type="text" maxlength="16" placeholder="你的昵称(可选)" class="bg-slate-950 border border-arena-border rounded-lg px-2 py-1.5 text-[11px] font-bold text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                    <select id="peerJoinRoleSelect" class="bg-slate-950 border border-arena-border rounded-lg px-2 py-1.5 text-[11px] font-bold text-amber-200 focus:outline-none focus:border-amber-400">
+                      <option value="p2">加入红队 / 2P</option>
+                      <option value="p1">加入蓝队 / 1P</option>
+                      <option value="referee">进入裁判席</option>
+                      <option value="spec">进入观众席</option>
+                    </select>
+                  </div>
                   <button id="btnPeerJoin" class="w-full py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-black transition shadow">输号秒进房间 →</button>
                 </div>
               </div>
@@ -788,7 +812,7 @@
   </div>
 
   <!-- 赛制设置弹窗 -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -869,7 +893,7 @@
   </div>
 
   <!-- 重开方式选择弹窗 -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-sm rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -895,7 +919,7 @@
   </div>
 
   <!-- 弹幕词库编辑弹窗 -->
-  <div id="tauntModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="tauntModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-lg rounded-2xl border border-rose-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -921,7 +945,7 @@
   </div>
 
   <!-- 本地生涯数据墙弹窗 -->
-  <div id="careerModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="careerModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-2xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -936,7 +960,7 @@
   </div>
 
   <!-- 22张技能卡图鉴弹窗 -->
-  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-3xl rounded-2xl border border-amber-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -960,12 +984,12 @@
   </div>
 
   <!-- 技能卡交互 / 抽牌 / 伊邪那岐 通用弹窗 -->
-  <div id="skillActionModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="skillActionModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
     <div id="skillActionContent" class="w-full max-w-2xl rounded-2xl border border-amber-500/50 bg-arena-panel shadow-2xl overflow-hidden"></div>
   </div>
 
   <!-- 30 秒上手指南弹窗 -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-2xl border border-amber-500/45 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -1484,17 +1508,67 @@
     function seatPlayer(side) {
       return state.series.players[state.series.seatMap[side]];
     }
+    function isRefereeView() {
+      return Boolean(state && state.series && state.series.team && state.series.team.enabled && net.teamRole === 'referee');
+    }
+    function isSpectatorView() {
+      return Boolean(net.teamRole === 'spec');
+    }
     function getMySeat() {
-      if (net.mode === 'local' || net.myPlayer === 'both') return null;
+      if (net.mode === 'local' || net.myPlayer === 'both' || isRefereeView() || isSpectatorView()) return null;
       return state.series.seatMap.blue === net.myPlayer ? 'blue' : 'red';
     }
     function canIActForSeat(side) {
-      if (net.mode === 'local') return true;
+      if (isSpectatorView()) return false;
+      if (isRefereeView()) return Boolean(ui.refTakeover);
+      if (net.mode === 'local' || net.myPlayer === 'both') return true;
       return seatPlayerKey(side) === net.myPlayer;
     }
     function canIActForPlayer(pKey) {
-      if (net.mode === 'local') return true;
+      if (isSpectatorView()) return false;
+      if (isRefereeView()) {
+        if (state && state.game && state.game.phase === 'missing') return true;
+        return Boolean(ui.refTakeover);
+      }
+      if (net.mode === 'local' || net.myPlayer === 'both') return true;
       return pKey === net.myPlayer;
+    }
+
+    const _searchDebounceTimers = {};
+    function bindImeSafeSearch(el, inputId, onValue, rerenderFn) {
+      if (!el) return;
+      let composing = false;
+      const runCommit = (val, pos) => {
+        clearTimeout(_searchDebounceTimers[inputId]);
+        onValue(val);
+        rerenderFn();
+        const ni = document.getElementById(inputId);
+        if (ni) {
+          try {
+            ni.focus({ preventScroll: true });
+            if (typeof pos === 'number') ni.setSelectionRange(pos, pos);
+          } catch (_) {}
+        }
+      };
+      el.addEventListener('compositionstart', () => {
+        composing = true;
+        clearTimeout(_searchDebounceTimers[inputId]);
+      });
+      el.addEventListener('compositionend', (e) => {
+        composing = false;
+        runCommit(e.target.value, e.target.selectionStart);
+      });
+      el.addEventListener('input', (e) => {
+        if (composing || e.isComposing) return;
+        const val = e.target.value;
+        const pos = e.target.selectionStart;
+        onValue(val); // keep state in sync immediately
+        clearTimeout(_searchDebounceTimers[inputId]);
+        _searchDebounceTimers[inputId] = setTimeout(() => {
+          if (composing) return;
+          runCommit(val, pos);
+        }, 180);
+      });
     }
 
     function formatNow() {
@@ -1504,6 +1578,7 @@
     function formatSeriesText(s) {
       if (s.gameMode === 'reverse') return '娱乐 · 反向BP (BO1)';
       if (s.gameMode === 'skillcard') return '娱乐 · 忍术技能卡 (BO3)';
+      if (s.gameMode === 'team') return `团队车轮战 · ${s.teamSize || 3}v${s.teamSize || 3}`;
       return `武斗 · BO${s.seriesFormat}${s.semiGlobal ? ' · 半全局BP' : ''}`;
     }
     function getNinja(id) { return NINJAS.find(n => n.id === id) || null; }
@@ -1636,7 +1711,7 @@
         : type === 'success'
         ? 'border-emerald-500/50 bg-emerald-950/90 text-emerald-100'
         : 'border-sky-500/50 bg-slate-900/95 text-sky-100';
-      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xl backdrop-blur-md transition-all duration-300 ${color}`;
+      el.className = `pointer-events-auto px-3.5 py-2 rounded-xl border text-xs font-semibold shadow-xl transition-all duration-300 ${color}`;
       el.textContent = msg;
       wrap.appendChild(el);
       setTimeout(() => {
@@ -1674,6 +1749,34 @@
         if (msg.screen) ui.screen = msg.screen;
         renderAll();
         restartTimer();
+        return;
+      }
+      if (msg.type === 'TEAM_JOIN' && state && state.series && state.series.team && state.series.team.enabled) {
+        const tm = state.series.team;
+        const nm = (msg.name || '').trim();
+        if (msg.role === 'referee' && nm) {
+          tm.refereeName = nm;
+          addLog(`⚖ 裁判【${nm}】已入座裁判席`, 'system');
+        } else if ((msg.role === 'p1' || msg.role === 'p2') && nm) {
+          const arr = msg.role === 'p1' ? tm.blue : tm.red;
+          const emptyIdx = arr.findIndex(m => /^([蓝红]队\d+号)$/.test(m.name));
+          if (emptyIdx >= 0) arr[emptyIdx].name = nm;
+          else if (arr.length < 9) arr.push({ name: nm, wins: 0, losses: 0, streak: 0, maxStreak: 0, eliminated: false });
+          tm.size = Math.max(tm.blue.length, tm.red.length);
+          const actIdx = msg.role === 'p1' ? tm.activeIdx.blue : tm.activeIdx.red;
+          if (arr[actIdx]) state.series.players[msg.role].name = arr[actIdx].name;
+          addLog(`👥 玩家【${nm}】已加入${msg.role === 'p1' ? '蓝队' : '红队'}！`, msg.role === 'p1' ? 'blue' : 'red');
+        } else if (msg.role === 'spec' && nm) {
+          addLog(`👀 观众【${nm}】进入观战席`, 'system');
+        }
+        if (net.myPlayer === 'both' || net.myPlayer === 'p1') broadcastFullState();
+        renderAll();
+        return;
+      }
+      if (msg.type === 'TIMER_SYNC') {
+        if (typeof msg.paused === 'boolean') ui.timerPaused = msg.paused;
+        if (typeof msg.timeLeft === 'number') state.game.timeLeft = msg.timeLeft;
+        renderTeamStatusBar();
         return;
       }
       if (msg.type === 'TAUNT_DANMAKU' && msg.text) {
@@ -2100,13 +2203,39 @@
         summons: { blue: [...state.game.summons.blue], red: [...state.game.summons.red] },
       });
 
-      const winNeeded = Math.ceil(state.settings.seriesFormat / 2);
+      const tm = state.series.team;
       const winName = state.series.players[winPKey].name;
-      addLog(`第 ${state.series.gameNumber} 局结束，${winName} 获胜！（大场比分 ${state.series.players.p1.name} ${state.series.players.p1.score} : ${state.series.players.p2.score} ${state.series.players.p2.name}）`, winnerSide);
+      if (tm && tm.enabled) {
+        const loseSideTm = winnerSide === 'blue' ? 'red' : 'blue';
+        const winArr = tm[winnerSide];
+        const loseArr = tm[loseSideTm];
+        const wObj = winArr[tm.activeIdx[winnerSide]];
+        const lObj = loseArr[tm.activeIdx[loseSideTm]];
+        if (wObj) {
+          wObj.wins = (wObj.wins || 0) + 1;
+          wObj.streak = (wObj.streak || 0) + 1;
+          wObj.maxStreak = Math.max(wObj.maxStreak || 0, wObj.streak);
+        }
+        if (lObj) {
+          lObj.losses = (lObj.losses || 0) + 1;
+          lObj.streak = 0;
+          lObj.eliminated = true;
+        }
+        const blueAlive = tm.blue.filter(m => !m.eliminated).length;
+        const redAlive = tm.red.filter(m => !m.eliminated).length;
+        addLog(`第 ${state.series.gameNumber} 局结束，${winName} 获胜并守擂！（存活 蓝 ${blueAlive}/${tm.size} : 红 ${redAlive}/${tm.size}）`, winnerSide);
+        if (blueAlive === 0 || redAlive === 0) {
+          state.series.seriesWinner = blueAlive > 0 ? 'p1' : 'p2';
+          addLog(`🏆 恭喜${blueAlive > 0 ? '蓝队' : '红队'}赢得本次 ${tm.size}v${tm.size} 团队车轮战总冠军！`, 'system');
+        }
+      } else {
+        const winNeeded = Math.ceil(state.settings.seriesFormat / 2);
+        addLog(`第 ${state.series.gameNumber} 局结束，${winName} 获胜！（大场比分 ${state.series.players.p1.name} ${state.series.players.p1.score} : ${state.series.players.p2.score} ${state.series.players.p2.name}）`, winnerSide);
 
-      if (state.series.players[winPKey].score >= winNeeded) {
-        state.series.seriesWinner = winPKey;
-        addLog(`🏆 恭喜 ${winName} 赢得本次 BO${state.settings.seriesFormat} 武斗赛大场胜利！`, 'system');
+        if (state.series.players[winPKey].score >= winNeeded) {
+          state.series.seriesWinner = winPKey;
+          addLog(`🏆 恭喜 ${winName} 赢得本次 BO${state.settings.seriesFormat} 武斗赛大场胜利！`, 'system');
+        }
       }
 
       const loseSide = winnerSide === 'blue' ? 'red' : 'blue';
@@ -2146,9 +2275,25 @@
     function startNextGame() {
       if (state.series.seriesWinner) return;
       state.series.gameNumber += 1;
-      const prevBlue = state.series.seatMap.blue;
-      const prevRed = state.series.seatMap.red;
-      state.series.seatMap = { blue: prevRed, red: prevBlue };
+      const tmNext = state.series.team;
+      if (tmNext && tmNext.enabled) {
+        state.series.seatMap = { blue: 'p1', red: 'p2' };
+        const nextBlue = tmNext.blue.findIndex(m => !m.eliminated);
+        const nextRed = tmNext.red.findIndex(m => !m.eliminated);
+        if (nextBlue >= 0) {
+          tmNext.activeIdx.blue = nextBlue;
+          state.series.players.p1.name = tmNext.blue[nextBlue].name;
+        }
+        if (nextRed >= 0) {
+          tmNext.activeIdx.red = nextRed;
+          state.series.players.p2.name = tmNext.red[nextRed].name;
+        }
+        addLog(`下一场出战：蓝队【${state.series.players.p1.name}】 VS 红队【${state.series.players.p2.name}】（全队消耗池继承）`, 'system');
+      } else {
+        const prevBlue = state.series.seatMap.blue;
+        const prevRed = state.series.seatMap.red;
+        state.series.seatMap = { blue: prevRed, red: prevBlue };
+      }
       undoStack = [];
 
       const winNeeded = Math.ceil(state.settings.seriesFormat / 2);
@@ -2157,7 +2302,13 @@
         && state.series.players.p1.score === winNeeded - 1
         && state.series.players.p2.score === winNeeded - 1;
 
+      const skipMissingAll = Boolean(state.series.team && state.series.team.enabled && state.series.team.missingDone);
       state.game = createFreshGame(state.settings, isDeciderPeak ? 'peak' : 'ban', isDeciderPeak);
+      if (skipMissingAll && state.series.team.missingPool) {
+        state.series.players.p1.missing = [...(state.series.team.missingPool.p1 || [])];
+        state.series.players.p2.missing = [...(state.series.team.missingPool.p2 || [])];
+        state.game.missingConfirmed = { p1: true, p2: true };
+      }
       ui.selectedNinjaId = null;
       ui.scrollPage = 1;
       ui.summonPage = 1;
@@ -2299,6 +2450,7 @@
       document.getElementById('btnEditPools').classList.toggle('hidden', inLobby || inSettlement);
       const isSkillMatch = !inLobby && !inSettlement && state.settings.gameMode === 'skillcard';
       document.getElementById('skillHandDock').classList.toggle('hidden', !isSkillMatch);
+      renderTeamStatusBar();
       updateConnectionBadge();
       if (inLobby) {
         renderLobbyState();
@@ -2498,8 +2650,8 @@
 
         // 独立保密规则：秘卷双方锁定后即刻公开；通灵双方锁定后才公开
         const isCurrentLocalSide = net.mode === 'local' && ui.localLoadoutSide === side;
-        const canViewSideScrolls = bothScLocked || bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
-        const canViewSideSummons = bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
+        const canViewSideScrolls = isRefereeView() || bothScLocked || bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
+        const canViewSideSummons = isRefereeView() || bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
         const scList = g.scrolls[side];
         document.getElementById(`${side}ScrollSlots`).innerHTML = !canViewSideScrolls && g.phase === 'loadout'
           ? `<span class="text-[11px] text-amber-400/80 italic">🔒 暗选保密中 (${scList.length}/3)</span>`
@@ -2710,16 +2862,7 @@ ${renderPaginationBar('miss', ui.missingPage, totalPages, filtered.length, '名'
         </div>
       `;
 
-      const inp = document.getElementById('missingSearchInput');
-      if (inp) {
-        inp.addEventListener('input', (e) => {
-          ui.missingSearch = e.target.value; ui.missingPage = 1;
-          const pos = e.target.selectionStart;
-          renderCenterStage();
-          const ni = document.getElementById('missingSearchInput');
-          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-        });
-      }
+      bindImeSafeSearch(document.getElementById('missingSearchInput'), 'missingSearchInput', (v) => { ui.missingSearch = v; ui.missingPage = 1; }, renderCenterStage);
       container.querySelectorAll('[data-missing-player]').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.localMissingPlayer = btn.dataset.missingPlayer; ui.missingPage = 1;
@@ -2880,16 +3023,7 @@ ${renderPaginationBar('pub', ui.publicBanPage, totalPages, filtered.length, '名
         </div>
       `;
 
-      const inp = document.getElementById('pubBanSearchInput');
-      if (inp) {
-        inp.addEventListener('input', (e) => {
-          ui.publicBanSearch = e.target.value; ui.publicBanPage = 1;
-          const pos = e.target.selectionStart;
-          renderCenterStage();
-          const ni = document.getElementById('pubBanSearchInput');
-          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-        });
-      }
+      bindImeSafeSearch(document.getElementById('pubBanSearchInput'), 'pubBanSearchInput', (v) => { ui.publicBanSearch = v; ui.publicBanPage = 1; }, renderCenterStage);
       container.querySelectorAll('[data-pbgrade]').forEach(btn => {
         btn.addEventListener('click', () => { ui.publicBanGrade = btn.dataset.pbgrade; ui.publicBanPage = 1; renderCenterStage(); });
       });
@@ -3073,16 +3207,7 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
         </div>
       `;
 
-      const searchEl = document.getElementById('ninjaSearchInput');
-      if (searchEl) {
-        searchEl.addEventListener('input', (e) => {
-          ui.search = e.target.value; ui.poolPage = 1;
-          const pos = e.target.selectionStart;
-          renderCenterStage();
-          const ni = document.getElementById('ninjaSearchInput');
-          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-        });
-      }
+      bindImeSafeSearch(document.getElementById('ninjaSearchInput'), 'ninjaSearchInput', (v) => { ui.search = v; ui.poolPage = 1; }, renderCenterStage);
       container.querySelectorAll('[data-grade]').forEach(btn => {
         btn.addEventListener('click', () => { ui.gradeFilter = btn.dataset.grade; ui.poolPage = 1; renderCenterStage(); });
       });
@@ -3115,7 +3240,54 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
 
     // 方案 A：秘卷 / 通灵双标签切换 + 每页 16 个(4×4)零滚动 + 选1个确认1个 + 选完前对手不可见
     function renderLoadoutStage(container) {
-      const side = net.mode === 'local' ? ui.localLoadoutSide : getMySeat();
+      const bothScLockedTop = areBothScrollsLocked();
+      const stageKindTop = bothScLockedTop ? 'summon' : 'scroll';
+      if ((isRefereeView() && !ui.refTakeover) || isSpectatorView()) {
+        const isRef = isRefereeView();
+        const label = stageKindTop === 'scroll' ? '暗选秘卷' : '暗选通灵';
+        const getItem = (id) => stageKindTop === 'scroll' ? getScroll(id) : getSummon(id);
+        const renderMonList = (s) => {
+          const arr = stageKindTop === 'scroll' ? state.game.scrolls[s] : state.game.summons[s];
+          const locked = stageKindTop === 'scroll' ? getScrollLocked(s) : state.game.loadoutLocked[s];
+          if (!isRef) {
+            return `<div class="py-6 text-center text-xs text-slate-400">🔒 暗选保密中 · 双方锁定后同步揭晓</div>`;
+          }
+          const items = arr.map(id => {
+            const it = getItem(id);
+            return it ? `<div class="flex items-center gap-2 p-2 rounded-xl bg-slate-900/90 border border-amber-400/35">
+              <img src="${it.img}" alt="${it.name}" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950" onerror="this.style.display='none'" />
+              <span class="text-xs font-bold text-white truncate">${it.short || it.name}</span>
+              <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-black">透视</span>
+            </div>` : '';
+          }).join('');
+          return `
+            <div class="space-y-1.5">${items || '<div class="py-4 text-center text-xs text-slate-500">尚未选择...</div>'}</div>
+            <div class="mt-2 text-[11px] font-bold ${locked ? 'text-emerald-300' : 'text-amber-300'}">${locked ? '✓ 已锁定' : `正在选择 (${arr.length}/3)`}</div>
+          `;
+        };
+        container.innerHTML = `
+          <div class="rounded-2xl border ${isRef ? 'border-amber-400/50 bg-amber-950/15' : 'border-slate-700 bg-slate-900/60'} p-4 space-y-4">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div>
+                <h3 class="text-sm sm:text-base font-black ${isRef ? 'text-amber-300' : 'text-white'}">${isRef ? '⚖ 裁判全视角监控 · 双方正在' + label : '观众观战 · 双方正在' + label}</h3>
+                <p class="text-[11px] text-slate-400">${isRef ? '裁判可实时透视双方暗选内容；如需代为点选请打开顶部「代点接管」开关。' : '双方选手锁定后将同步揭晓阵容。'}</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-300">阶段 ${stageKindTop === 'scroll' ? '3' : '4'}</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl border border-sky-500/35 bg-sky-950/20 p-3">
+                <div class="text-xs font-black text-sky-300 mb-2">蓝方 · ${seatPlayer('blue').name}</div>
+                ${renderMonList('blue')}
+              </div>
+              <div class="rounded-2xl border border-rose-500/35 bg-rose-950/20 p-3">
+                <div class="text-xs font-black text-rose-300 mb-2">红方 · ${seatPlayer('red').name}</div>
+                ${renderMonList('red')}
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+      const side = (net.mode === 'local' || net.myPlayer === 'both' || ui.refTakeover) ? ui.localLoadoutSide : getMySeat();
       const oppSide = side === 'blue' ? 'red' : 'blue';
       const bothScLocked = areBothScrollsLocked();
       const stageKind = bothScLocked ? 'summon' : 'scroll';
@@ -3285,17 +3457,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         `}
       `;
 
-      const inp = document.getElementById('loadoutSearchInput');
-      if (inp) {
-        inp.addEventListener('input', (e) => {
-          if (isScrollTab) { ui.scrollSearch = e.target.value; ui.scrollPage = 1; }
-          else { ui.summonSearch = e.target.value; ui.summonPage = 1; }
-          const pos = e.target.selectionStart;
-          renderCenterStage();
-          const ni = document.getElementById('loadoutSearchInput');
-          if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
-        });
-      }
+      bindImeSafeSearch(document.getElementById('loadoutSearchInput'), 'loadoutSearchInput', (v) => { if (isScrollTab) { ui.scrollSearch = v; ui.scrollPage = 1; } else { ui.summonSearch = v; ui.summonPage = 1; } }, renderCenterStage);
       container.querySelectorAll('[data-loadout-side]').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.localLoadoutSide = btn.dataset.loadoutSide;
@@ -3797,7 +3959,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v1.6.6 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v2.00 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function setLobbyView(view) {
       ui.lobbyView = view;
@@ -4064,7 +4226,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const isRare = Boolean(payload.rare);
       const isBp = payload.type === 'bp';
       wrap.innerHTML = `
-        <div class="skill-banner-anim max-w-xl w-full rounded-2xl border-2 px-6 py-4 text-center shadow-2xl backdrop-blur-md ${
+        <div class="skill-banner-anim max-w-xl w-full rounded-2xl border-2 px-6 py-4 text-center shadow-2xl ${
           isRare
             ? 'border-amber-300 bg-gradient-to-r from-amber-950/95 via-yellow-900/90 to-amber-950/95 shadow-amber-500/40'
             : isBp
@@ -4655,8 +4817,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         openModal('skillActionModal');
         document.getElementById('btnCancelSteal').addEventListener('click', () => closeModal('skillActionModal'));
         box.querySelectorAll('[data-steal-slot]').forEach(b => b.addEventListener('click', () => { targetSlot = Number(b.dataset.stealSlot); renderInner(); }));
-        const sIn = document.getElementById('stealSearchIn');
-        if (sIn) sIn.addEventListener('input', (e) => { searchQ = e.target.value; page = 1; const pos = e.target.selectionStart; renderInner(); const ni = document.getElementById('stealSearchIn'); if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); } });
+        bindImeSafeSearch(document.getElementById('stealSearchIn'), 'stealSearchIn', (v) => { searchQ = v; page = 1; }, renderInner);
         document.getElementById('btnStealPrev')?.addEventListener('click', () => { page = Math.max(1, page - 1); renderInner(); });
         document.getElementById('btnStealNext')?.addEventListener('click', () => { page = Math.min(totalPages, page + 1); renderInner(); });
         box.querySelectorAll('[data-steal-new]').forEach(b => {
@@ -4958,8 +5119,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
       container.querySelectorAll('[data-peak-side]').forEach(b => b.addEventListener('click', () => { ui.peakLocalSide = b.dataset.peakSide; ui.peakTab = 'ninja'; ui.peakPage = 1; renderAll(); }));
       container.querySelectorAll('[data-peak-tab]').forEach(b => b.addEventListener('click', () => { ui.peakTab = b.dataset.peakTab; ui.peakPage = 1; ui.peakSearch = ''; renderCenterStage(); }));
-      const pIn = document.getElementById('peakSearchIn');
-      if (pIn) pIn.addEventListener('input', (e) => { ui.peakSearch = e.target.value; ui.peakPage = 1; const pos = e.target.selectionStart; renderCenterStage(); const ni = document.getElementById('peakSearchIn'); if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); } });
+      bindImeSafeSearch(document.getElementById('peakSearchIn'), 'peakSearchIn', (v) => { ui.peakSearch = v; ui.peakPage = 1; }, renderCenterStage);
       container.querySelectorAll('[data-peak-pick]').forEach(b => {
         b.addEventListener('click', () => {
           const id = b.dataset.peakPick;
@@ -5085,10 +5245,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.6', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.00', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v1.6.6`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v2.00`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -5103,7 +5263,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v1.6.6 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v2.00 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5294,6 +5454,39 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       document.getElementById('btnSettleCopy')?.addEventListener('click', () => copyText(generateSeriesReport(), '已复制整场大场文字战报！'));
       document.getElementById('btnSettleRematch')?.addEventListener('click', () => {
         state.series.surrenderedBy = null;
+        const oldTm = state.series.team;
+        if (oldTm && oldTm.enabled) {
+          const keepMissingDone = Boolean(oldTm.missingDone);
+          const keepMissingPool = oldTm.missingPool ? { p1: [...(oldTm.missingPool.p1 || [])], p2: [...(oldTm.missingPool.p2 || [])] } : null;
+          const freshBlue = oldTm.blue.map(m => ({ name: m.name, wins: 0, losses: 0, streak: 0, maxStreak: 0, eliminated: false }));
+          const freshRed = oldTm.red.map(m => ({ name: m.name, wins: 0, losses: 0, streak: 0, maxStreak: 0, eliminated: false }));
+          const savedSettings = { ...state.settings, p1Name: freshBlue[0].name, p2Name: freshRed[0].name };
+          undoStack = [];
+          state = createInitialState(savedSettings);
+          state.series.team = {
+            enabled: true,
+            size: oldTm.size,
+            blue: freshBlue,
+            red: freshRed,
+            activeIdx: { blue: 0, red: 0 },
+            refereeName: oldTm.refereeName,
+            missingDone: keepMissingDone,
+            missingPool: keepMissingPool,
+          };
+          state.series.seatMap = { blue: 'p1', red: 'p2' };
+          if (keepMissingDone && keepMissingPool) {
+            state.series.players.p1.missing = [...keepMissingPool.p1];
+            state.series.players.p2.missing = [...keepMissingPool.p2];
+            state.game.phase = 'ban';
+            state.game.missingConfirmed = { p1: true, p2: true };
+          }
+          addLog(`🔁 原班人马再来一局！${oldTm.size}v${oldTm.size} 车轮战已重置开打（保留名单、裁判与缺忍池）`, 'system');
+          broadcastFullState();
+          renderAll();
+          restartTimer();
+          showToast('原班人马再来一局！已重置战绩与消耗池', 'success');
+          return;
+        }
         startNewSeriesKeepPools();
       });
       document.getElementById('btnSettleLobby')?.addEventListener('click', () => {
@@ -5377,6 +5570,9 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
           showToast(`已成功加入房间 ${code}！实时同步已开启`, 'success');
           SoundFX.win();
           syncSend({ type: 'HELLO' });
+          if (net.pendingJoinRole) {
+            syncSend({ type: 'TEAM_JOIN', role: net.pendingJoinRole, name: net.pendingJoinName || '' });
+          }
           renderAll();
         }
         return;
@@ -5672,7 +5868,328 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     });
 
 
-    // === v1.6.6 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+
+    // =========================================================================
+    // 13. v2.00 团队车轮战 (3v3 / 5v5 / 9v9) 与裁判席模块
+    // =========================================================================
+    let teamDraft = {
+      size: 3,
+      consumeLoadout: true,
+      refereeName: '主裁判',
+      myRole: 'both',
+      blue: ['蓝队1号', '蓝队2号', '蓝队3号'],
+      red: ['红队1号', '红队2号', '红队3号'],
+    };
+
+    function resizeTeamRoster(size) {
+      teamDraft.size = size;
+      while (teamDraft.blue.length < size) teamDraft.blue.push(`蓝队${teamDraft.blue.length + 1}号`);
+      while (teamDraft.red.length < size) teamDraft.red.push(`红队${teamDraft.red.length + 1}号`);
+      teamDraft.blue = teamDraft.blue.slice(0, size);
+      teamDraft.red = teamDraft.red.slice(0, size);
+    }
+
+    function renderTeamModal() {
+      document.querySelectorAll('.team-size-btn').forEach(btn => {
+        const active = Number(btn.dataset.teamSize) === teamDraft.size;
+        btn.className = `team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition ${
+          active ? 'bg-emerald-500/25 border-emerald-400 text-emerald-200 ring-2 ring-emerald-400/35' : 'bg-slate-900 border-arena-border text-slate-400 hover:text-white'
+        }`;
+      });
+      const blueEl = document.getElementById('teamBlueRoster');
+      const redEl = document.getElementById('teamRedRoster');
+      const buildRow = (side, name, idx) => `
+        <div class="flex items-center gap-1.5">
+          <span class="w-6 h-6 rounded-lg ${side === 'blue' ? 'bg-sky-500/20 text-sky-300 border-sky-400/40' : 'bg-rose-500/20 text-rose-300 border-rose-400/40'} border text-[10px] font-black flex items-center justify-center shrink-0">${idx + 1}</span>
+          <input data-team-input="${side}:${idx}" type="text" maxlength="16" value="${String(name).replace(/"/g, '&quot;')}" class="flex-1 min-w-0 bg-slate-950 border border-arena-border rounded-lg px-2 py-1 text-xs font-bold text-white focus:outline-none focus:border-emerald-400" />
+          <button type="button" data-team-move="${side}:${idx}:up" ${idx === 0 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] text-slate-300" title="上移">↑</button>
+          <button type="button" data-team-move="${side}:${idx}:dn" ${idx === teamDraft.size - 1 ? 'disabled' : ''} class="w-6 h-6 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] text-slate-300" title="下移">↓</button>
+        </div>`;
+      if (blueEl) blueEl.innerHTML = teamDraft.blue.map((n, i) => buildRow('blue', n, i)).join('');
+      if (redEl) redEl.innerHTML = teamDraft.red.map((n, i) => buildRow('red', n, i)).join('');
+
+      document.querySelectorAll('[data-team-input]').forEach(inp => {
+        inp.oninput = () => {
+          const [side, idx] = inp.dataset.teamInput.split(':');
+          teamDraft[side][Number(idx)] = inp.value;
+        };
+      });
+      document.querySelectorAll('[data-team-move]').forEach(btn => {
+        btn.onclick = () => {
+          const [side, idxStr, dir] = btn.dataset.teamMove.split(':');
+          const i = Number(idxStr);
+          const j = dir === 'up' ? i - 1 : i + 1;
+          const arr = teamDraft[side];
+          if (j < 0 || j >= arr.length) return;
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+          renderTeamModal();
+        };
+      });
+    }
+
+    function startTeamMatchFromModal() {
+      const refName = (document.getElementById('teamRefereeName')?.value || '').trim() || '主裁判';
+      const myRole = document.getElementById('teamMyRoleSelect')?.value || 'both';
+      const consumeLoadout = document.getElementById('teamCheckConsumeLoadout')?.checked !== false;
+      const turnSeconds = Number(document.getElementById('teamTurnSecondsSelect')?.value ?? 30);
+      teamDraft.refereeName = refName;
+      teamDraft.myRole = myRole;
+      teamDraft.consumeLoadout = consumeLoadout;
+      teamDraft.turnSeconds = turnSeconds;
+      net.teamRole = myRole;
+      if (myRole === 'p1' || myRole === 'p2' || myRole === 'both') net.myPlayer = myRole;
+
+      const blueArr = teamDraft.blue.map((n, i) => ({ name: (n || '').trim() || `蓝队${i + 1}号`, wins: 0, losses: 0, streak: 0, maxStreak: 0, eliminated: false }));
+      const redArr = teamDraft.red.map((n, i) => ({ name: (n || '').trim() || `红队${i + 1}号`, wins: 0, losses: 0, streak: 0, maxStreak: 0, eliminated: false }));
+
+      const newSettings = {
+        ...state.settings,
+        p1Name: blueArr[0].name,
+        p2Name: redArr[0].name,
+        gameMode: 'team',
+        teamSize: teamDraft.size,
+        seriesFormat: teamDraft.size * 2 - 1,
+        turnSeconds,
+        semiGlobal: true,
+        consumeLoadout,
+      };
+      undoStack = [];
+      state = createInitialState(newSettings);
+      state.series.team = {
+        enabled: true,
+        size: teamDraft.size,
+        blue: blueArr,
+        red: redArr,
+        activeIdx: { blue: 0, red: 0 },
+        refereeName: refName,
+      };
+      state.series.seatMap = { blue: 'p1', red: 'p2' };
+      ui.screen = 'match';
+      ui.selectedNinjaId = null;
+      closeModal('teamModal');
+      addLog(`🔥 ${teamDraft.size}v${teamDraft.size} 团队车轮战开启！裁判席：${refName}（全队共享忍者消耗${consumeLoadout ? ' + 秘卷通灵消耗' : ''}）`, 'system');
+      syncSend({ type: 'STATE_SYNC', state, screen: 'match' });
+      renderAll();
+      restartTimer();
+      SoundFX.pick();
+    }
+
+    function triggerQuickInvite() {
+      const copyInvite = (code) => {
+        const base = window.location.href.split('?')[0].split('#')[0];
+        const tm = state && state.series && state.series.team;
+        const modeTxt = tm && tm.enabled ? `${tm.size}v${tm.size} 车轮战` : '武斗赛 BP';
+        const url = base.startsWith('http') ? `${base}?room=${code}` : '';
+        const text = url
+          ? `来打火影 ${modeTxt}！房间号：${code}，点链接直进：${url}`
+          : `来打火影 ${modeTxt}！房间号：${code}`;
+        copyText(text, `已复制房间 ${code} 邀请文案，直接粘贴发给队友或裁判！`);
+      };
+      if (net.mode === 'peer' && net.peerCode) {
+        copyInvite(net.peerCode);
+        return;
+      }
+      disconnectNet();
+      const code = String(1000 + Math.floor(Math.random() * 9000));
+      net.manualClose = false;
+      net.mode = 'peer';
+      net.peerCode = code;
+      net.connected = false;
+      net.clientId = 'nbp_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+      setPeerStatus('正在连接专属极速通道...', 'amber');
+      updateConnectionBadge();
+      connectCloudflareRelay(code, 'p1', false);
+      copyInvite(code);
+      renderTeamStatusBar();
+    }
+
+    function renderTeamRosterPanel(el, list, side, activeIdx) {
+      if (!el) return;
+      const alive = list.filter(m => !m.eliminated).length;
+      const isBlue = side === 'blue';
+      el.innerHTML = `
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black ${isBlue ? 'text-sky-300' : 'text-rose-300'}">${isBlue ? '蓝队' : '红队'}出战顺序</span>
+          <span class="text-[10px] font-bold text-slate-400">存活 ${alive}/${list.length}</span>
+        </div>
+        <div class="space-y-1.5">
+          ${list.map((m, i) => {
+            const isAct = i === activeIdx && !m.eliminated;
+            const cls = m.eliminated
+              ? 'bg-slate-950/40 border-slate-800 text-slate-600'
+              : isAct
+              ? (isBlue ? 'bg-sky-500/20 border-sky-400 text-white ring-1 ring-sky-400/50' : 'bg-rose-500/20 border-rose-400 text-white ring-1 ring-rose-400/50')
+              : 'bg-slate-900/75 border-slate-700/80 text-slate-300';
+            const badge = m.eliminated
+              ? '<span class="text-[10px] text-slate-600 font-bold">已淘汰</span>'
+              : isAct
+              ? `<span class="text-[10px] font-black ${isBlue ? 'text-sky-200' : 'text-rose-200'}">⚔ 出战中</span>`
+              : `<span class="text-[10px] text-slate-500 font-semibold">${m.wins ? `${m.wins}胜` : '待战'}</span>`;
+            return `
+              <div class="px-2 py-1.5 rounded-xl border flex items-center gap-2 ${cls}">
+                <span class="w-5 h-5 rounded-md ${m.eliminated ? 'bg-slate-800 text-slate-600' : isAct ? (isBlue ? 'bg-sky-500 text-white' : 'bg-rose-500 text-white') : 'bg-slate-800 text-slate-400'} text-[10px] font-black flex items-center justify-center shrink-0">${i + 1}</span>
+                <span class="flex-1 min-w-0 text-xs font-bold truncate ${m.eliminated ? 'line-through' : ''}">${m.name}</span>
+                ${badge}
+              </div>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    function renderTeamStatusBar() {
+      const bar = document.getElementById('teamStatusBar');
+      const blueSideEl = document.getElementById('blueTeamRosterSide');
+      const redSideEl = document.getElementById('redTeamRosterSide');
+      if (!bar) return;
+      const tm = state && state.series && state.series.team;
+      if (!tm || !tm.enabled || ui.screen !== 'match') {
+        bar.classList.add('hidden');
+        blueSideEl?.classList.add('hidden');
+        redSideEl?.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      blueSideEl?.classList.remove('hidden');
+      redSideEl?.classList.remove('hidden');
+      renderTeamRosterPanel(blueSideEl, tm.blue, 'blue', tm.activeIdx.blue);
+      renderTeamRosterPanel(redSideEl, tm.red, 'red', tm.activeIdx.red);
+
+      const blueAlive = tm.blue.filter(m => !m.eliminated).length;
+      const redAlive = tm.red.filter(m => !m.eliminated).length;
+      const showRefBtns = isRefereeView() || (net.mode === 'local' && !state.series.seriesWinner);
+      const isMissing = state.game && state.game.phase === 'missing';
+      const inviteLabel = net.mode === 'peer' && net.peerCode ? `一键邀请 (${net.peerCode})` : '一键邀请';
+      const blueOpts = tm.blue.map((m, i) => `<option value="${i}" ${i === tm.activeIdx.blue ? 'selected' : ''}>${i + 1}. ${m.name}${m.eliminated ? ' (已淘汰)' : ''}</option>`).join('');
+      const redOpts = tm.red.map((m, i) => `<option value="${i}" ${i === tm.activeIdx.red ? 'selected' : ''}>${i + 1}. ${m.name}${m.eliminated ? ' (已淘汰)' : ''}</option>`).join('');
+
+      bar.innerHTML = `
+        <div class="rounded-2xl border border-emerald-500/35 bg-slate-950/90 px-3 py-2 flex flex-col gap-2 shadow-lg">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">${tm.size}v${tm.size} 车轮战</span>
+              <span class="text-sky-300 font-black">蓝队存活 ${blueAlive}/${tm.size}</span>
+              <span class="text-slate-600">VS</span>
+              <span class="text-rose-300 font-black">红队存活 ${redAlive}/${tm.size}</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 text-slate-300 font-semibold">限时 ${state.settings.turnSeconds > 0 ? state.settings.turnSeconds + 's' : '∞'}</span>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" id="btnQuickTeamInvite" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-black transition shadow">${inviteLabel}</button>
+              <span class="px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-400/40 text-amber-300 font-bold">⚖ 裁判：${tm.refereeName}${isRefereeView() ? '（全透视）' : ''}</span>
+            </div>
+          </div>
+          ${showRefBtns ? `
+          <div class="pt-2 border-t border-slate-800/90 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-amber-300 font-black mr-1">裁判控场：</span>
+            ${isMissing ? `<button type="button" id="btnRefSkipMissing" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black transition">一键跳过缺忍进 BP</button>` : ''}
+            <button type="button" id="btnRefUndo" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold transition">回退一步</button>
+            <button type="button" id="btnRefPause" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 font-bold transition">${ui.timerPaused ? '继续计时' : '暂停计时'}</button>
+            <button type="button" id="btnRefAddTime" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-200 font-bold transition">+30s 加时</button>
+            <button type="button" id="btnRefRestartGame" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-orange-500/40 text-orange-300 font-bold transition">重开本局</button>
+            <button type="button" id="btnRefTakeover" class="px-2 py-1 rounded-lg border font-bold transition ${ui.refTakeover ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-800 hover:bg-slate-700 border-amber-500/40 text-amber-300'}">${ui.refTakeover ? '代点接管：开' : '代点接管：关'}</button>
+            <button type="button" id="btnRefBlueWin" class="px-2 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-black transition">判蓝胜</button>
+            <button type="button" id="btnRefRedWin" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-black transition">判红胜</button>
+            <div class="inline-flex items-center gap-1 ml-0 sm:ml-1">
+              <span class="text-slate-400">换蓝:</span>
+              <select id="selRefSwapBlue" class="bg-slate-900 border border-sky-500/40 rounded-lg px-1.5 py-0.5 text-sky-200 font-bold">${blueOpts}</select>
+              <span class="text-slate-400 ml-1">换红:</span>
+              <select id="selRefSwapRed" class="bg-slate-900 border border-rose-500/40 rounded-lg px-1.5 py-0.5 text-rose-200 font-bold">${redOpts}</select>
+            </div>
+            <div class="flex items-center gap-1 w-full sm:w-auto sm:ml-auto mt-1 sm:mt-0">
+              <input id="inputRefAnnounce" type="text" maxlength="40" placeholder="输入全员裁判公告..." class="flex-1 sm:w-44 bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-amber-400" />
+              <button type="button" id="btnRefAnnounce" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition shrink-0">发公告</button>
+            </div>
+          </div>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('btnQuickTeamInvite')?.addEventListener('click', triggerQuickInvite);
+      document.getElementById('btnRefSkipMissing')?.addEventListener('click', () => {
+        state.game.missingConfirmed = { p1: true, p2: true };
+        if (state.series.team) {
+          state.series.team.missingDone = true;
+          state.series.team.missingPool = {
+            p1: [...(state.series.players.p1.missing || [])],
+            p2: [...(state.series.players.p2.missing || [])],
+          };
+        }
+        state.game.phase = 'publicBan';
+        addLog(`⚖ 裁判【${tm.refereeName}】已锁定整把缺忍池（全员后续直接跳过缺忍进 BP）`, 'system');
+        broadcastFullState();
+        renderAll();
+        restartTimer();
+        showToast('已锁定整把缺忍池，本场所有队员后续直接进 BP！', 'success');
+      });
+      document.getElementById('btnRefUndo')?.addEventListener('click', () => {
+        if (undoLastStep) undoLastStep();
+      });
+      document.getElementById('btnRefPause')?.addEventListener('click', () => {
+        ui.timerPaused = !ui.timerPaused;
+        syncSend({ type: 'TIMER_SYNC', paused: ui.timerPaused, timeLeft: state.game.timeLeft });
+        renderTeamStatusBar();
+        showToast(ui.timerPaused ? '裁判已暂停倒计时' : '裁判已恢复倒计时', 'info');
+      });
+      document.getElementById('btnRefAddTime')?.addEventListener('click', () => {
+        state.game.timeLeft = (state.game.timeLeft || 0) + 30;
+        broadcastFullState();
+        renderAll();
+        showToast('裁判已加时 +30 秒', 'success');
+      });
+      document.getElementById('btnRefRestartGame')?.addEventListener('click', () => {
+        if (!confirm('确认重开当前小局 BP？（保留队伍存活状态和已用消耗池）')) return;
+        undoStack = [];
+        state.game = createFreshGame(state.settings, 'ban', false);
+        addLog(`⚖ 裁判【${tm.refereeName}】已重开第 ${state.series.gameNumber} 小局 BP`, 'system');
+        broadcastFullState();
+        renderAll();
+        restartTimer();
+      });
+      document.getElementById('btnRefTakeover')?.addEventListener('click', () => {
+        ui.refTakeover = !ui.refTakeover;
+        showToast(ui.refTakeover ? '已开启代点接管，可代双方选人/禁人/确认' : '已关闭代点接管', 'info');
+        renderAll();
+      });
+      document.getElementById('btnRefBlueWin')?.addEventListener('click', () => {
+        if (!state.series.seriesWinner && confirm('裁判裁定：确认判蓝队本小局获胜？')) recordGameWinner('blue');
+      });
+      document.getElementById('btnRefRedWin')?.addEventListener('click', () => {
+        if (!state.series.seriesWinner && confirm('裁判裁定：确认判红队本小局获胜？')) recordGameWinner('red');
+      });
+      document.getElementById('selRefSwapBlue')?.addEventListener('change', (e) => {
+        const idx = Number(e.target.value);
+        if (tm.blue[idx]) {
+          tm.blue[idx].eliminated = false;
+          tm.activeIdx.blue = idx;
+          state.series.players.p1.name = tm.blue[idx].name;
+          addLog(`⚖ 裁判调整蓝队当前出战选手为【${tm.blue[idx].name}】`, 'system');
+          broadcastFullState();
+          renderAll();
+        }
+      });
+      document.getElementById('selRefSwapRed')?.addEventListener('change', (e) => {
+        const idx = Number(e.target.value);
+        if (tm.red[idx]) {
+          tm.red[idx].eliminated = false;
+          tm.activeIdx.red = idx;
+          state.series.players.p2.name = tm.red[idx].name;
+          addLog(`⚖ 裁判调整红队当前出战选手为【${tm.red[idx].name}】`, 'system');
+          broadcastFullState();
+          renderAll();
+        }
+      });
+      document.getElementById('btnRefAnnounce')?.addEventListener('click', () => {
+        const inp = document.getElementById('inputRefAnnounce');
+        const msg = (inp?.value || '').trim();
+        if (!msg) return;
+        spawnDanmaku(`⚖ ${msg}`, `裁判·${tm.refereeName}`, true);
+        addLog(`⚖ 【裁判公告】${msg}`, 'system');
+        if (inp) inp.value = '';
+        broadcastFullState();
+        renderAll();
+      });
+    }
+
+    // === v2.00 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -5695,7 +6212,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         if (typeof NINJAS === 'undefined') return;
         // 优先预热 S 忍 (64名) + 前 42 名热门 A 忍
         const hot = NINJAS.slice(0, 106).map(n => n.img);
-        preloadAvatarUrls(hot, 6);
+        preloadAvatarUrls(hot, 4);
       };
       if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 1500 });
       else setTimeout(run, 800);
@@ -5918,7 +6435,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v1.6.6 新增按钮与大厅事件绑定
+      // v2.00 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -5944,6 +6461,18 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         renderLobbyState();
       });
       document.getElementById('btnEnterFunView')?.addEventListener('click', () => setLobbyView('fun'));
+      document.getElementById('btnOpenTeamLobby')?.addEventListener('click', () => {
+        resizeTeamRoster(teamDraft.size);
+        renderTeamModal();
+        openModal('teamModal');
+      });
+      document.querySelectorAll('.team-size-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          resizeTeamRoster(Number(btn.dataset.teamSize));
+          renderTeamModal();
+        });
+      });
+      document.getElementById('btnStartTeamMatch')?.addEventListener('click', startTeamMatchFromModal);
       document.getElementById('btnBackHomeFromClassic')?.addEventListener('click', () => setLobbyView('home'));
       document.getElementById('btnBackHomeFromFun')?.addEventListener('click', () => setLobbyView('home'));
       document.querySelectorAll('.classic-play-btn').forEach(btn => {
@@ -6015,7 +6544,13 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       document.getElementById('btnPeerJoin')?.addEventListener('click', () => {
         const pref = typeof window.__preferredBrokerIdx === 'number' ? window.__preferredBrokerIdx : -1;
         window.__preferredBrokerIdx = -1;
+        const chosenRole = document.getElementById('peerJoinRoleSelect')?.value || 'p2';
+        const chosenName = (document.getElementById('peerJoinNameInput')?.value || '').trim();
+        net.pendingJoinRole = chosenRole;
+        net.pendingJoinName = chosenName;
+        net.teamRole = chosenRole;
         joinPeer4DigitRoom(document.getElementById('peerJoinCodeInput')?.value || '', pref);
+        if (chosenRole === 'p1' || chosenRole === 'p2') net.myPlayer = chosenRole;
       });
       document.getElementById('peerJoinCodeInput')?.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
@@ -6060,5 +6595,94 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
     window.addEventListener('DOMContentLoaded', init);
   </script>
+
+  <!-- 团队赛 3v3 / 5v5 / 9v9 组队与裁判席弹窗 -->
+  <div id="teamModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3">
+    <div class="w-full max-w-[820px] max-h-[92svh] flex flex-col rounded-3xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-6 py-3.5 border-b border-arena-border flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">团队赛</span>
+          <h3 class="text-sm sm:text-base font-black text-white">3v3 / 5v5 / 9v9 车轮战 · 裁判席</h3>
+        </div>
+        <button data-close-modal="teamModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-3">
+        <!-- 规模 + 选项 -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-400 mr-1">规模</span>
+            <button type="button" data-team-size="3" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">3v3</button>
+            <button type="button" data-team-size="5" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">5v5</button>
+            <button type="button" data-team-size="9" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">9v9</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-900 border border-arena-border text-[11px]">
+              <span class="text-slate-400 font-bold mr-0.5">回合限时</span>
+              <select id="teamTurnSecondsSelect" class="bg-slate-950 border border-arena-border rounded-lg px-2 py-0.5 text-amber-300 font-black focus:outline-none">
+                <option value="0">∞ 不限时</option>
+                <option value="20">20 秒</option>
+                <option value="30" selected>30 秒</option>
+                <option value="45">45 秒</option>
+                <option value="60">60 秒</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900 border border-arena-border text-[11px] font-bold text-slate-200 cursor-pointer">
+              <input id="teamCheckConsumeLoadout" type="checkbox" class="accent-amber-400 w-3.5 h-3.5" checked />
+              全队共享通灵密卷消耗
+            </label>
+            <span class="px-2.5 py-1.5 rounded-xl bg-sky-500/15 border border-sky-400/35 text-sky-200 text-[11px] font-bold">全队共享忍者消耗已锁定开启</span>
+          </div>
+        </div>
+
+        <!-- 裁判席 & 我的身份 -->
+        <div class="rounded-2xl border border-amber-400/40 bg-amber-950/20 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="px-2 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black shrink-0">裁判席</span>
+            <input id="teamRefereeName" type="text" maxlength="16" placeholder="裁判昵称（可空）" value="主裁判" class="w-full sm:w-44 bg-slate-950 border border-amber-500/40 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400" />
+            <span class="hidden sm:inline text-[11px] text-amber-200/80">可透视双方暗选秘卷/通灵并判胜负</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] text-slate-400">联机身份：</span>
+            <select id="teamMyRoleSelect" class="bg-slate-950 border border-arena-border rounded-lg px-2 py-1 text-xs font-bold text-white">
+              <option value="both">房主 / 代操全部</option>
+              <option value="p1">蓝队队长/选手</option>
+              <option value="p2">红队队长/选手</option>
+              <option value="referee">裁判席（全透视+判胜）</option>
+              <option value="spec">观众席（实时观战）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 双方出战名单（支持代操、改名、调整顺序） -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-sky-500/35 bg-sky-950/20 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-sky-300">蓝队出战顺序</span>
+              <span class="text-[10px] text-slate-400">可一人多开席位（代操）</span>
+            </div>
+            <div id="teamBlueRoster" class="space-y-1.5"></div>
+          </div>
+          <div class="rounded-2xl border border-rose-500/35 bg-rose-950/20 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-rose-300">红队出战顺序</span>
+              <span class="text-[10px] text-slate-400">败者退场，下一位顶上</span>
+            </div>
+            <div id="teamRedRoster" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          联机提示：点击下方「开始团队赛」后，如需好友跨设备加入，点顶部连接状态按钮创建 4 位房间号发给队员和裁判即可（复用 `ws.narutobp.com` 专属多端通道，自动同步观战、全队消耗与裁判视角）。
+        </p>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <button data-close-modal="teamModal" type="button" class="sm:w-28 py-2.5 rounded-xl border border-arena-border text-slate-300 hover:bg-slate-800 text-xs font-bold transition">取消</button>
+          <button id="btnStartTeamMatch" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-emerald-500 to-rose-500 hover:opacity-95 text-white text-sm font-black shadow-lg transition min-h-[44px]">开始团队车轮战 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
