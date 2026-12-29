@@ -2,10 +2,10 @@
 <html lang="zh-CN" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.5</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.6</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -145,6 +145,15 @@
       display: inline-flex;
       animation: patBounce 0.45s ease-in-out infinite;
     }
+    body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+    .mode-hero-card { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease, opacity .22s ease; }
+    .mode-hero-card:hover { transform: translateY(-4px) scale(1.012); }
+    .mode-hero-group:hover .mode-hero-card:not(:hover) { opacity: .82; }
+    .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+    @media (max-width: 640px) {
+      header .h-14 { height: 3rem; }
+      #lobbyScreen { padding-top: .75rem; padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-sky-500/30 selection:text-sky-100">
@@ -160,7 +169,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.5</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.6</span>
         </div>
       </div>
 
@@ -209,164 +218,240 @@
   <div id="danmakuLayer" class="fixed inset-x-0 top-14 h-56 z-40 pointer-events-none overflow-hidden"></div>
   <div id="skillBannerOverlay" class="hidden fixed inset-0 z-50 pointer-events-none flex items-center justify-center px-4"></div>
 
-  <!-- 开始界面 / 电竞模式大厅 -->
-  <section id="lobbyScreen" class="lobby-ambient flex-1 w-full px-3 sm:px-6 py-5 sm:py-7 flex flex-col justify-center">
-    <div class="max-w-[1320px] w-full mx-auto space-y-5">
-      <!-- 顶部主视觉 Hero + 玩家对阵条 -->
-      <div class="rounded-3xl border border-arena-border/90 bg-gradient-to-br from-slate-900/90 via-arena-panel/95 to-slate-950/95 p-5 sm:p-6 shadow-2xl relative overflow-hidden">
-        <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-amber-400 to-rose-500"></div>
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div class="space-y-2">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-black tracking-wide">
-                <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.5
-              </span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">465 忍者</span>
-              <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">57 秘卷 · 59 通灵</span>
-              <span class="px-2 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 text-[11px] font-semibold">22 张整活技能卡</span>
-            </div>
-            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-white">选择赛制模式，即刻开启忍界 BP 对决</h2>
-            <p class="text-xs text-slate-400">支持本地双人、人机演练与跨设备免服务器 P2P 联机；任意界面按 <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-amber-300 font-mono text-[10px]">T</kbd> 发射随机决斗场弹幕</p>
-          </div>
+  <!-- 开始界面 / 极简双入口大厅 -->
+  <section id="lobbyScreen" class="lobby-ambient flex-1 w-full px-3 sm:px-6 py-4 sm:py-6 flex flex-col justify-center">
+    <div class="max-w-[1040px] w-full mx-auto">
 
-          <!-- 双方昵称 VS 对阵栏 -->
-          <div class="rounded-2xl border border-arena-border bg-slate-950/80 p-3 flex flex-col sm:flex-row items-center gap-2.5 shrink-0">
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[11px] font-black shrink-0">1P 蓝方</span>
-              <input id="lobbyP1Name" type="text" maxlength="16" value="木叶蓝方" class="w-full sm:w-32 bg-slate-900 border border-arena-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-sky-400" />
-            </div>
-            <button id="btnSwapLobbyNames" class="w-7 h-7 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 flex items-center justify-center text-[11px] font-black shrink-0 transition" title="互换双方名称">VS</button>
-            <div class="flex items-center gap-2 w-full sm:w-auto">
-              <span class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-300 text-[11px] font-black shrink-0">2P 红方</span>
-              <input id="lobbyP2Name" type="text" maxlength="16" value="晓组织红方" class="w-full sm:w-32 bg-slate-900 border border-arena-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-rose-400" />
-            </div>
+      <!-- 视图 1：极简首页（武斗 / 娱乐） -->
+      <div id="lobbyViewHome" class="flex flex-col items-center justify-center gap-5 sm:gap-7 min-h-[calc(100svh-8rem)]">
+        <div class="text-center space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] sm:text-[11px] font-black tracking-wide">
+            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.6
           </div>
+          <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">选择模式，即刻开局</h2>
         </div>
-      </div>
 
-      <!-- 两大主模式卡片 -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        <!-- 左侧：武斗模式（占 5 列） -->
-        <div class="lg:col-span-5 mode-card-hover rounded-3xl border border-sky-500/40 bg-gradient-to-b from-sky-950/35 via-arena-panel/95 to-slate-950/95 p-5 shadow-2xl flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 to-blue-600"></div>
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/45 flex items-center justify-center text-sky-300 shadow-lg shadow-sky-500/15">
-                  <i data-lucide="swords" class="w-5 h-5"></i>
-                </div>
-                <div>
-                  <h3 class="text-lg font-black text-white">武斗模式</h3>
-                  <p class="text-[11px] text-sky-300 font-semibold">正式赛制 · 半全局 BP · 巅峰对决</p>
-                </div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black">含决胜局盲选</span>
+        <div class="mode-hero-group w-full grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-[820px]">
+          <!-- 左：武斗 -->
+          <button id="btnEnterClassicView" type="button" class="mode-hero-card group relative rounded-3xl border border-sky-400/45 bg-gradient-to-br from-sky-950/60 via-slate-900/90 to-slate-950/95 p-7 sm:p-10 shadow-2xl shadow-sky-950/40 overflow-hidden text-center flex flex-col items-center justify-center gap-3 sm:gap-4 min-h-[190px] sm:min-h-[300px] hover:border-amber-400/70 hover:shadow-amber-500/15 focus:outline-none">
+            <div class="absolute -inset-px rounded-3xl bg-gradient-to-br from-sky-400/10 via-transparent to-amber-400/10 pointer-events-none"></div>
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-400"></div>
+            <span class="relative z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-black tracking-[0.14em]">
+              <i data-lucide="trophy" class="w-3 h-3"></i> TOURNAMENT
+            </span>
+            <div class="relative z-10 text-5xl sm:text-7xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-white via-sky-100 to-amber-200 drop-shadow-[0_4px_24px_rgba(56,189,248,0.45)]">
+              武斗
             </div>
+            <p class="relative z-10 text-xs sm:text-sm text-slate-300/90 font-medium">标准赛制 · 暗选秘卷 · 暗选通灵</p>
+          </button>
 
-            <p class="text-xs text-slate-300 leading-relaxed mb-4">
-              完整还原火影手游武斗赛流程：赛前勾选未拥有池与房主公 Ban，1-2-1 禁用、1-2-2-1 固定顺序选人，局间自动互换先后手；BO5 / BO7 / BO9 战至决胜局自动开启<strong class="text-amber-300">「巅峰对决」</strong>盲选。
-            </p>
-
-            <div class="rounded-2xl bg-slate-950/65 border border-arena-border/80 p-3.5 mb-4">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-[11px] font-bold text-slate-300">选择大场赛制</span>
-                <span class="text-[10px] text-sky-300 font-semibold">点击切换</span>
-              </div>
-              <div id="lobbyBoGroup" class="grid grid-cols-5 gap-1.5">
-                <button data-lobby-bo="1" class="lobby-bo-btn py-2 rounded-xl border text-xs font-black transition">BO1</button>
-                <button data-lobby-bo="3" class="lobby-bo-btn py-2 rounded-xl border text-xs font-black transition">BO3</button>
-                <button data-lobby-bo="5" class="lobby-bo-btn py-2 rounded-xl border text-xs font-black transition">BO5</button>
-                <button data-lobby-bo="7" class="lobby-bo-btn py-2 rounded-xl border text-xs font-black transition">BO7</button>
-                <button data-lobby-bo="9" class="lobby-bo-btn py-2 rounded-xl border text-xs font-black transition">BO9</button>
-              </div>
-              <div id="lobbyBoDesc" class="mt-2.5 text-[11px] text-amber-200/90 font-medium">BO3 三局两胜 · 预选赛标准赛制</div>
+          <!-- 右：娱乐 -->
+          <button id="btnEnterFunView" type="button" class="mode-hero-card group relative rounded-3xl border border-violet-400/45 bg-gradient-to-br from-violet-950/55 via-slate-900/90 to-slate-950/95 p-7 sm:p-10 shadow-2xl shadow-violet-950/40 overflow-hidden text-center flex flex-col items-center justify-center gap-3 sm:gap-4 min-h-[190px] sm:min-h-[300px] hover:border-orange-400/70 hover:shadow-violet-500/20 focus:outline-none">
+            <div class="absolute -inset-px rounded-3xl bg-gradient-to-br from-violet-400/10 via-transparent to-orange-400/10 pointer-events-none"></div>
+            <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-orange-400"></div>
+            <span class="relative z-10 inline-flex items-center gap-1 px-3 py-1 rounded-full bg-violet-500/20 border border-violet-400/40 text-violet-200 text-[10px] font-black tracking-[0.14em]">
+              <i data-lucide="sparkles" class="w-3 h-3"></i> FUN MODE
+            </span>
+            <div class="relative z-10 text-5xl sm:text-7xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-b from-white via-violet-100 to-orange-200 drop-shadow-[0_4px_24px_rgba(167,139,250,0.45)]">
+              娱乐
             </div>
-          </div>
-
-          <button id="btnStartClassic" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white text-sm font-black shadow-xl shadow-sky-950/60 transition flex items-center justify-center gap-2">
-            <i data-lucide="play" class="w-4 h-4"></i> 进入武斗模式
+            <p class="relative z-10 text-xs sm:text-sm text-slate-300/90 font-medium">22 张技能卡 · 整活规则</p>
           </button>
         </div>
 
-        <!-- 右侧：娱乐模式（占 7 列） -->
-        <div class="lg:col-span-7 mode-card-hover rounded-3xl border border-amber-500/40 bg-gradient-to-b from-amber-950/25 via-arena-panel/95 to-rose-950/25 p-5 shadow-2xl flex flex-col justify-between relative overflow-hidden">
-          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500"></div>
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/45 flex items-center justify-center text-amber-300 shadow-lg shadow-amber-500/15">
-                  <i data-lucide="sparkles" class="w-5 h-5"></i>
+        <!-- 底部极简快捷坞 -->
+        <div class="w-full max-w-[680px] rounded-2xl border border-arena-border/70 bg-slate-950/75 backdrop-blur-md px-3 py-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1.5 text-[11px] sm:text-xs">
+          <button id="btnLobbyRoom" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-sky-300 hover:bg-sky-500/15 font-bold transition">
+            <i data-lucide="log-in" class="w-3.5 h-3.5"></i> 有房号？直接进房
+          </button>
+          <span class="text-slate-700 hidden sm:inline">·</span>
+          <button id="btnLobbyCareer" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-emerald-300 hover:bg-emerald-500/10 font-semibold transition">
+            <i data-lucide="trophy" class="w-3.5 h-3.5"></i> 战绩
+          </button>
+          <span class="text-slate-700 hidden sm:inline">·</span>
+          <button id="btnLobbyGuide" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-amber-300 hover:bg-amber-500/10 font-semibold transition">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 30秒指南
+          </button>
+          <span class="text-slate-700 hidden sm:inline">·</span>
+          <button id="btnLobbyTaunt" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-slate-300 hover:text-rose-300 hover:bg-rose-500/10 font-semibold transition">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i> 弹幕词库
+          </button>
+        </div>
+      </div>
+
+      <!-- 视图 2：武斗赛配置面板 -->
+      <div id="lobbyViewClassic" class="hidden flex flex-col items-center justify-center min-h-[calc(100svh-8rem)]">
+        <div class="w-full max-w-[780px] rounded-3xl border border-sky-400/35 bg-gradient-to-b from-slate-900/95 via-arena-panel/95 to-slate-950/95 p-4 sm:p-7 shadow-2xl relative overflow-hidden space-y-5">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-400 via-cyan-300 to-amber-400"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnBackHomeFromClassic" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 返回
+            </button>
+            <div class="flex items-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              <h3 class="text-base sm:text-lg font-black text-white">武斗赛配置</h3>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v1.6.6</span>
+          </div>
+
+          <!-- 选择对战方式（2 张宽卡） -->
+          <div class="space-y-2">
+            <div class="text-[11px] font-bold text-slate-400">选择对战方式</div>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" data-classic-play="local" class="classic-play-btn relative text-left rounded-2xl border p-3.5 sm:p-4 transition min-h-[78px] flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm sm:text-base font-black text-white">本地双人</span>
+                  <i data-lucide="gamepad-2" class="w-4 h-4 text-slate-400"></i>
                 </div>
-                <div>
-                  <h3 class="text-lg font-black text-white">娱乐模式</h3>
-                  <p class="text-[11px] text-amber-300 font-semibold">整活开黑专场 · 节目效果拉满</p>
+                <span class="text-[11px] text-slate-400">同设备轮流 BP</span>
+              </button>
+              <button type="button" data-classic-play="peer" class="classic-play-btn relative text-left rounded-2xl border p-3.5 sm:p-4 transition min-h-[78px] flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm sm:text-base font-black text-white">联机进房</span>
+                  <i data-lucide="wifi" class="w-4 h-4 text-sky-300"></i>
+                </div>
+                <span class="text-[11px] text-slate-400">4 位房间号秒联</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 双方昵称对阵条 -->
+          <div class="rounded-2xl border border-arena-border bg-slate-950/75 p-3 flex flex-col sm:flex-row items-center gap-2.5">
+            <div class="flex items-center gap-2 w-full sm:flex-1">
+              <span class="px-2 py-1 rounded-lg bg-sky-500/20 border border-sky-400/35 text-sky-300 text-[11px] font-black shrink-0">1P 蓝方</span>
+              <input id="lobbyP1Name" type="text" maxlength="16" value="木叶蓝方" class="w-full bg-slate-900 border border-arena-border rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-sky-400" />
+            </div>
+            <button id="btnSwapLobbyNames" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-300 flex items-center justify-center text-[11px] font-black shrink-0 transition" title="互换双方名称">VS</button>
+            <div class="flex items-center gap-2 w-full sm:flex-1">
+              <span class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/35 text-rose-300 text-[11px] font-black shrink-0 sm:order-2">2P 红方</span>
+              <input id="lobbyP2Name" type="text" maxlength="16" value="晓组织红方" class="w-full bg-slate-900 border border-arena-border rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-rose-400 sm:order-1" />
+            </div>
+          </div>
+
+          <!-- 赛制 / Ban / 限时 / 开关 -->
+          <div class="space-y-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold text-slate-400">赛制</span>
+                <span id="lobbyBoDesc" class="text-[11px] text-amber-200/90 font-semibold truncate">BO3 三局两胜</span>
+              </div>
+              <div id="lobbyBoGroup" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button type="button" data-lobby-bo="1" class="lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px]">BO1</button>
+                <button type="button" data-lobby-bo="3" class="lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px]">BO3</button>
+                <button type="button" data-lobby-bo="5" class="lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px]">BO5</button>
+                <button type="button" data-lobby-bo="7" class="lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px]">BO7</button>
+                <button type="button" data-lobby-bo="9" class="lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px]">BO9</button>
+                <div class="inline-flex items-center rounded-xl border border-arena-border bg-slate-900/90 overflow-hidden ml-auto sm:ml-0">
+                  <button type="button" id="btnLobbyBoCustom" class="px-2.5 py-2 text-xs font-bold text-slate-300 hover:text-white transition">自定义</button>
+                  <input id="inputLobbyBoCustom" type="number" min="1" max="99" value="11" inputmode="numeric" class="w-12 bg-slate-950 border-l border-arena-border py-2 text-center text-xs font-black text-amber-300 focus:outline-none" />
                 </div>
               </div>
-              <button id="btnLobbyCatalog" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-xs font-extrabold transition">
-                <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 22 张技能卡图鉴
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-950/65 border border-arena-border px-3 py-2.5">
+                <span class="text-[11px] font-bold text-slate-400 shrink-0">Ban 数</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-lobby-ban="2" class="lobby-ban-btn px-3 py-1.5 rounded-lg border text-xs font-black transition">2</button>
+                  <button type="button" data-lobby-ban="3" class="lobby-ban-btn px-3 py-1.5 rounded-lg border text-xs font-black transition">3</button>
+                  <button type="button" data-lobby-ban="4" class="lobby-ban-btn px-3 py-1.5 rounded-lg border text-xs font-black transition">4</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-950/65 border border-arena-border px-3 py-2.5">
+                <span class="text-[11px] font-bold text-slate-400 shrink-0">限时</span>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-lobby-time="0" class="lobby-time-btn px-3 py-1.5 rounded-lg border text-xs font-black transition">∞</button>
+                  <button type="button" data-lobby-time="30" class="lobby-time-btn px-2.5 py-1.5 rounded-lg border text-xs font-black transition">30s</button>
+                  <button type="button" data-lobby-time="60" class="lobby-time-btn px-2.5 py-1.5 rounded-lg border text-xs font-black transition">60s</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none rounded-2xl bg-slate-950/65 border border-arena-border px-3.5 py-2.5 hover:border-sky-500/40 transition">
+                <div>
+                  <div class="text-xs font-black text-white">半全局 BP</div>
+                  <div class="text-[10px] text-slate-400">已上场忍者后续不可再选</div>
+                </div>
+                <input id="lobbyCheckSemiGlobal" type="checkbox" class="accent-sky-400 w-4 h-4 shrink-0" checked />
+              </label>
+              <label class="flex items-center justify-between gap-3 cursor-pointer select-none rounded-2xl bg-slate-950/65 border border-arena-border px-3.5 py-2.5 hover:border-amber-500/40 transition">
+                <div>
+                  <div class="text-xs font-black text-white">通灵密卷消耗</div>
+                  <div class="text-[10px] text-slate-400">开启后用过的秘卷/通灵锁定</div>
+                </div>
+                <input id="lobbyCheckConsumeLoadout" type="checkbox" class="accent-amber-400 w-4 h-4 shrink-0" checked />
+              </label>
+            </div>
+          </div>
+
+          <button id="btnStartClassic" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 via-blue-500 to-amber-500 hover:from-sky-400 hover:to-amber-400 text-white text-sm sm:text-base font-black shadow-xl shadow-sky-950/60 transition flex items-center justify-center gap-2 min-h-[48px]">
+            开始武斗 BP <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 视图 3：娱乐模式选择 -->
+      <div id="lobbyViewFun" class="hidden flex flex-col items-center justify-center min-h-[calc(100svh-8rem)]">
+        <div class="w-full max-w-[780px] rounded-3xl border border-violet-400/35 bg-gradient-to-b from-slate-900/95 via-arena-panel/95 to-slate-950/95 p-4 sm:p-7 shadow-2xl relative overflow-hidden space-y-5">
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-violet-400 via-fuchsia-400 to-orange-400"></div>
+
+          <div class="flex items-center justify-between gap-2">
+            <button id="btnBackHomeFromFun" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold transition">
+              <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> 返回
+            </button>
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4 text-violet-300"></i>
+              <h3 class="text-base sm:text-lg font-black text-white">娱乐模式</h3>
+            </div>
+            <button id="btnLobbyCatalog" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/45 text-amber-200 text-[11px] font-extrabold transition">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 22张卡
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl border border-amber-400/45 bg-gradient-to-br from-amber-950/40 via-slate-950/85 to-violet-950/40 p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-lg font-black text-amber-200">忍术技能卡</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">热门 · BO3</span>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-bold">开局 2+2 / 局间 +1+1</span>
+                  <span class="px-2 py-0.5 rounded bg-yellow-500/20 border border-yellow-400/40 text-yellow-200 text-[10px] font-bold">跳过秘卷通灵</span>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  22 张整活卡池（ban位买房、天手力、大运来袭、色诱、伊邪那岐 / 神威反弹 / 无懈可击等），出牌不限张数。
+                </p>
+              </div>
+              <button id="btnStartSkillCard" type="button" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-sm font-black shadow-lg transition min-h-[44px]">
+                开始技能卡 BO3 →
               </button>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-              <!-- 子模式 1：忍术技能卡 -->
-              <div class="rounded-2xl border border-amber-400/50 bg-gradient-to-br from-amber-950/45 via-slate-950/80 to-indigo-950/40 p-4 flex flex-col justify-between gap-3">
-                <div>
-                  <div class="flex items-center justify-between gap-1 mb-1.5">
-                    <span class="text-base font-black text-amber-200">忍术技能卡</span>
-                    <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black">热门 · BO3</span>
-                  </div>
-                  <div class="flex flex-wrap gap-1 mb-2">
-                    <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-bold">开局 2+2 / 局间 +1+1</span>
-                    <span class="px-1.5 py-0.5 rounded bg-yellow-500/20 border border-yellow-400/40 text-yellow-200 text-[10px] font-bold">跳过秘卷通灵</span>
-                  </div>
-                  <p class="text-[11px] text-slate-300 leading-relaxed">
-                    22 张专属整活卡池（含 ban位买房、天手力、大运来袭、色诱、摸头连招、SSR 伊邪那岐 / 神威反弹 / 无懈可击），出牌不限张数，屏幕正中实时展示本局生效战规！
-                  </p>
+            <div class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/35 via-slate-950/85 to-slate-900/90 p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-lg font-black text-rose-200">反向 BP</span>
+                  <span class="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black">BO1 单局</span>
                 </div>
-                <button id="btnStartSkillCard" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-black shadow-lg transition">
-                  开始技能卡 BO3 →
-                </button>
-              </div>
-
-              <!-- 子模式 2：反向 BP -->
-              <div class="rounded-2xl border border-rose-500/40 bg-gradient-to-br from-rose-950/35 via-slate-950/80 to-slate-900/80 p-4 flex flex-col justify-between gap-3">
-                <div>
-                  <div class="flex items-center justify-between gap-1 mb-1.5">
-                    <span class="text-base font-black text-rose-200">反向 BP</span>
-                    <span class="px-2 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/40 text-rose-200 text-[10px] font-black">BO1 单局</span>
-                  </div>
-                  <div class="flex flex-wrap gap-1 mb-2">
-                    <span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200 text-[10px] font-bold">帮对手选忍者</span>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-[10px] font-bold">自动隐藏对手缺忍</span>
-                  </div>
-                  <p class="text-[11px] text-slate-300 leading-relaxed">
-                    选人阶段专挑冷门整活忍者强塞给对面！系统自动过滤对手未拥有池，保证你塞过去的每一位忍者对手都能在游戏里掏出来打。
-                  </p>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-400/30 text-rose-200 text-[10px] font-bold">帮对手选忍者</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-[10px] font-bold">隐藏对手缺忍</span>
                 </div>
-                <button id="btnStartReverse" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black shadow-lg transition">
-                  开始反向 BP →
-                </button>
+                <p class="text-xs text-slate-300 leading-relaxed">
+                  专挑冷门整活忍者强塞给对面！自动过滤对手未拥有池，保证对面一定能掏出来打。
+                </p>
               </div>
+              <button id="btnStartReverse" type="button" class="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-black shadow-lg transition min-h-[44px]">
+                开始反向 BP →
+              </button>
             </div>
-          </div>
-
-          <!-- 底部工具快捷坞 -->
-          <div class="mt-4 pt-3 border-t border-arena-border/70 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button id="btnLobbyGuide" class="py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-amber-500/35 text-amber-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> 30秒上手指南
-            </button>
-            <button id="btnLobbyRoom" class="py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-500/30 text-sky-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="wifi" class="w-3.5 h-3.5"></i> 4位房号联机
-            </button>
-            <button id="btnLobbyCareer" class="py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="trophy" class="w-3.5 h-3.5"></i> 生涯数据墙
-            </button>
-            <button id="btnLobbyTaunt" class="py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-rose-500/30 text-rose-300 text-xs font-bold flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="flame" class="w-3.5 h-3.5"></i> 弹幕词库
-            </button>
           </div>
         </div>
       </div>
+
     </div>
   </section>
 
@@ -575,7 +660,6 @@
       <div class="p-4 space-y-3 text-xs sm:text-sm">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <button data-mode-tab="local" class="mode-tab-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">本地双人</button>
-          <button data-mode-tab="ai" class="mode-tab-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">人机演练</button>
           <button data-mode-tab="bc" class="mode-tab-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">同屏双窗联机</button>
           <button data-mode-tab="webrtc" class="mode-tab-btn px-2.5 py-2 rounded-xl border text-xs font-semibold transition text-center">4位房间号秒联</button>
         </div>
@@ -734,8 +818,10 @@
               <option value="3">BO3（三局两胜 · 预选赛）</option>
               <option value="5">BO5（五局三胜 · 决赛）</option>
               <option value="7">BO7（七局四胜 · 秘卷可重选）</option>
-              <option value="9">BO9（九局五胜 · 秘卷可重选）</option>
+              <option value="9">BO9（九局五胜）</option>
+              <option value="custom">自定义 BO...</option>
             </select>
+            <input id="inputCustomSeriesFormat" type="number" min="1" max="99" value="11" inputmode="numeric" class="hidden mt-1.5 w-full bg-slate-950 border border-amber-400/50 rounded-lg px-3 py-1.5 text-amber-300 font-bold" placeholder="输入局数，如 11" />
           </div>
           <div>
             <label class="block text-slate-400 mb-1">每方禁用忍者数</label>
@@ -757,10 +843,14 @@
               <option value="45">45 秒（宽松）</option>
             </select>
           </div>
-          <div class="flex items-end">
+          <div class="flex flex-col gap-1.5 justify-end">
             <label class="flex items-center gap-2 cursor-pointer select-none p-2 rounded-lg bg-slate-900 border border-arena-border w-full">
               <input id="checkSemiGlobal" type="checkbox" class="accent-amber-500 w-4 h-4" />
               <span class="text-slate-200 font-semibold">开启半全局 BP</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer select-none p-2 rounded-lg bg-slate-900 border border-arena-border w-full">
+              <input id="checkConsumeLoadout" type="checkbox" class="accent-amber-500 w-4 h-4" />
+              <span class="text-slate-200 font-semibold">通灵密卷消耗</span>
             </label>
           </div>
         </div>
@@ -1014,6 +1104,7 @@
       bansPerSide: 2,
       turnSeconds: 0, // 0=无限时间
       semiGlobal: true,
+      consumeLoadout: true,
       gameMode: 'classic', // 'classic' | 'reverse' | 'skillcard'
     };
 
@@ -1326,8 +1417,8 @@
           gameNumber: 1,
           seatMap: { blue: 'p1', red: 'p2' },
           players: {
-            p1: { name: settings.p1Name, score: 0, losses: 0, lossStreak: 0, missing: p1Missing, usedNinjas: [], usedScrolls: [], bpCards: p1Bp, combatCards: p1Cb },
-            p2: { name: settings.p2Name, score: 0, losses: 0, lossStreak: 0, missing: p2Missing, usedNinjas: [], usedScrolls: [], bpCards: p2Bp, combatCards: p2Cb },
+            p1: { name: settings.p1Name, score: 0, losses: 0, lossStreak: 0, missing: p1Missing, usedNinjas: [], usedScrolls: [], usedSummons: [], bpCards: p1Bp, combatCards: p1Cb },
+            p2: { name: settings.p2Name, score: 0, losses: 0, lossStreak: 0, missing: p2Missing, usedNinjas: [], usedScrolls: [], usedSummons: [], bpCards: p2Bp, combatCards: p2Cb },
           },
           missingLocked: { p1: skipSetup, p2: skipSetup },
           publicBans,
@@ -1489,10 +1580,15 @@
     }
 
     function isScrollAvailableFor(scrollId, side) {
-      // BO7 / BO9 秘卷不锁定，每局均可重新选择全部秘卷
-      if (state.settings.seriesFormat >= 7) return true;
-      if (state.settings.semiGlobal && seatPlayer(side).usedScrolls.includes(scrollId)) return false;
-      return true;
+      if (state.settings.consumeLoadout === false) return true;
+      const used = seatPlayer(side).usedScrolls || [];
+      return !used.includes(scrollId);
+    }
+
+    function isSummonAvailableFor(summonId, side) {
+      if (state.settings.consumeLoadout === false) return true;
+      const used = seatPlayer(side).usedSummons || [];
+      return !used.includes(summonId);
     }
 
     function canIEditPublicBan() {
@@ -1981,9 +2077,15 @@
       });
       state.game.picks.blue.forEach(id => { if (!blueP.usedNinjas.includes(id)) blueP.usedNinjas.push(id); });
       state.game.picks.red.forEach(id => { if (!redP.usedNinjas.includes(id)) redP.usedNinjas.push(id); });
-      if (state.settings.seriesFormat < 7) {
+      if (state.settings.consumeLoadout !== false) {
+        if (!Array.isArray(blueP.usedScrolls)) blueP.usedScrolls = [];
+        if (!Array.isArray(redP.usedScrolls)) redP.usedScrolls = [];
+        if (!Array.isArray(blueP.usedSummons)) blueP.usedSummons = [];
+        if (!Array.isArray(redP.usedSummons)) redP.usedSummons = [];
         state.game.scrolls.blue.forEach(id => { if (!blueP.usedScrolls.includes(id)) blueP.usedScrolls.push(id); });
         state.game.scrolls.red.forEach(id => { if (!redP.usedScrolls.includes(id)) redP.usedScrolls.push(id); });
+        state.game.summons.blue.forEach(id => { if (!blueP.usedSummons.includes(id)) blueP.usedSummons.push(id); });
+        state.game.summons.red.forEach(id => { if (!redP.usedSummons.includes(id)) redP.usedSummons.push(id); });
       }
 
       state.series.history.push({
@@ -2561,7 +2663,7 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
+        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
           ${pageItems.map(n => {
             const isMissing = p.missing.includes(n.id);
             return `
@@ -2738,7 +2840,7 @@ ${renderPaginationBar('miss', ui.missingPage, totalPages, filtered.length, '名'
           </div>
         </div>
 
-        <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
+        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
           ${pageItems.map(n => {
             const isPub = pubBans.includes(n.id);
             return `
@@ -2910,7 +3012,7 @@ ${renderPaginationBar('pub', ui.publicBanPage, totalPages, filtered.length, '名
           <span>点右上角 ★ 置顶绝活 · 共 ${filtered.length} 名</span>
         </div>
 
-        <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
+        <div class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-7 gap-1.5">
           ${pageItems.map(n => {
             const isBanned = state.game.bans.blue.includes(n.id) || state.game.bans.red.includes(n.id);
             const isPickedBlue = state.game.picks.blue.includes(n.id);
@@ -3112,7 +3214,7 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
           </div>
         ` : `
           <div class="rounded-xl border border-arena-border/70 bg-slate-950/50 p-3">
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+            <div class="grid grid-cols-3 gap-1.5">
               ${isScrollTab
                 ? (scSlice.map(s => {
                     const confirmed = scPicked.includes(s.id);
@@ -3139,19 +3241,22 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
                 : (suSlice.map(s => {
                     const confirmed = suPicked.includes(s.id);
                     const isPending = ui.pendingLoadoutId === s.id;
-                    const disabled = confirmed || suPicked.length >= 3;
+                    const avail = isSummonAvailableFor(s.id, side);
+                    const disabled = !avail || confirmed || suPicked.length >= 3;
                     return `
                       <button data-pick-loadout="${s.id}" title="${s.name}" ${disabled ? 'disabled' : ''} class="text-left p-2 rounded-lg border transition flex items-center gap-2 ${
                         confirmed
                           ? 'bg-emerald-500/15 border-emerald-500/50 text-emerald-200 opacity-70 cursor-default'
                           : isPending
                           ? 'bg-indigo-500/25 border-indigo-400 ring-2 ring-indigo-400/50 text-white'
+                          : !avail
+                          ? 'bg-slate-900/40 border-slate-800 opacity-35 cursor-not-allowed'
                           : 'bg-slate-900/80 border-arena-border hover:border-slate-400 text-slate-200'
                       }">
                         <img src="${s.img}" alt="${s.name}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950 border border-white/10" />
                         <div class="min-w-0 flex-1">
                           <div class="text-xs font-bold truncate">${s.name}</div>
-                          <div class="text-[10px] text-slate-400 truncate">${confirmed ? '✓ 已确认' : '点击预选'}</div>
+                          <div class="text-[10px] text-slate-400 truncate">${confirmed ? '✓ 已确认' : !avail ? '前局已用' : '点击预选'}</div>
                         </div>
                       </button>`;
                   }).join('') || `<div class="col-span-full py-8 text-center text-xs text-slate-500">无匹配通灵兽</div>`)}
@@ -3692,45 +3797,96 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v1.6.5 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v1.6.6 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
+    function setLobbyView(view) {
+      ui.lobbyView = view;
+      document.getElementById('lobbyViewHome')?.classList.toggle('hidden', view !== 'home');
+      document.getElementById('lobbyViewClassic')?.classList.toggle('hidden', view !== 'classic');
+      document.getElementById('lobbyViewFun')?.classList.toggle('hidden', view !== 'fun');
+      if (window.lucide) lucide.createIcons();
+    }
+
     function renderLobbyState() {
+      if (!ui.lobbyView) ui.lobbyView = 'home';
+      if (!ui.lobbyClassicPlay) ui.lobbyClassicPlay = 'local';
+      if (typeof ui.lobbyBans !== 'number') ui.lobbyBans = state.settings.bansPerSide || 2;
+      if (typeof ui.lobbyTurnSec !== 'number') ui.lobbyTurnSec = state.settings.turnSeconds || 0;
+      setLobbyView(ui.lobbyView);
+
       const p1In = document.getElementById('lobbyP1Name');
       const p2In = document.getElementById('lobbyP2Name');
       if (p1In && document.activeElement !== p1In) p1In.value = state.settings.p1Name;
       if (p2In && document.activeElement !== p2In) p2In.value = state.settings.p2Name;
 
-      const boDescMap = {
-        1: 'BO1 单局决胜 · 快速演练',
-        3: 'BO3 三局两胜 · 预选赛标准赛制',
-        5: 'BO5 五局三胜 · 2:2 触发「巅峰对决」盲选',
-        7: 'BO7 七局四胜 · 秘卷不锁定 · 3:3 触发「巅峰对决」',
-        9: 'BO9 九局五胜 · 秘卷不锁定 · 4:4 触发「巅峰对决」',
-      };
+      document.querySelectorAll('.classic-play-btn').forEach(btn => {
+        const active = btn.dataset.classicPlay === ui.lobbyClassicPlay;
+        btn.className = `classic-play-btn relative text-left rounded-2xl border p-3.5 sm:p-4 transition min-h-[78px] flex flex-col justify-between ${
+          active
+            ? 'bg-sky-500/20 border-amber-400/80 ring-2 ring-amber-400/35 shadow-lg shadow-sky-950/50'
+            : 'bg-slate-950/70 border-arena-border hover:border-slate-500'
+        }`;
+      });
+
+      const presetBos = [1, 3, 5, 7, 9];
+      const isCustomBo = !presetBos.includes(ui.lobbyBo);
+      const winsNeed = Math.ceil((ui.lobbyBo || 3) / 2);
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         const val = Number(btn.dataset.lobbyBo);
         const active = val === ui.lobbyBo;
-        btn.className = `lobby-bo-btn py-2 rounded-xl border text-xs font-black transition ${
+        btn.className = `lobby-bo-btn px-3 py-2 rounded-xl border text-xs font-black transition min-w-[54px] ${
           active
-            ? 'bg-sky-500/25 border-sky-400 text-white ring-2 ring-sky-400/40'
+            ? 'bg-amber-500/25 border-amber-400 text-amber-200 ring-2 ring-amber-400/35'
             : 'bg-slate-900/80 border-arena-border text-slate-400 hover:text-white hover:border-slate-500'
         }`;
       });
+      const customBtn = document.getElementById('btnLobbyBoCustom');
+      if (customBtn) {
+        customBtn.className = `px-2.5 py-2 text-xs font-bold transition ${isCustomBo ? 'bg-amber-500/25 text-amber-200' : 'text-slate-300 hover:text-white'}`;
+      }
       const descEl = document.getElementById('lobbyBoDesc');
-      if (descEl) descEl.textContent = boDescMap[ui.lobbyBo] || '';
+      if (descEl) {
+        descEl.textContent = `BO${ui.lobbyBo}（${winsNeed} 胜夺冠）${ui.lobbyBo >= 5 ? ' · 含巅峰对决' : ''}`;
+      }
+
+      document.querySelectorAll('.lobby-ban-btn').forEach(btn => {
+        const active = Number(btn.dataset.lobbyBan) === ui.lobbyBans;
+        btn.className = `lobby-ban-btn px-3 py-1.5 rounded-lg border text-xs font-black transition ${
+          active ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-arena-border text-slate-400 hover:text-white'
+        }`;
+      });
+
+      document.querySelectorAll('.lobby-time-btn').forEach(btn => {
+        const active = Number(btn.dataset.lobbyTime) === ui.lobbyTurnSec;
+        btn.className = `lobby-time-btn px-2.5 py-1.5 rounded-lg border text-xs font-black transition ${
+          active ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-slate-900 border-arena-border text-slate-400 hover:text-white'
+        }`;
+      });
+
+      const semiEl = document.getElementById('lobbyCheckSemiGlobal');
+      if (semiEl && typeof ui.lobbySemiGlobal === 'boolean') semiEl.checked = ui.lobbySemiGlobal;
+      const conEl = document.getElementById('lobbyCheckConsumeLoadout');
+      if (conEl && typeof ui.lobbyConsumeLoadout === 'boolean') conEl.checked = ui.lobbyConsumeLoadout;
     }
 
     function launchModeFromLobby(mode, boOverride) {
       const p1Name = (document.getElementById('lobbyP1Name')?.value || '').trim() || '木叶蓝方';
       const p2Name = (document.getElementById('lobbyP2Name')?.value || '').trim() || '晓组织红方';
-      const seriesFormat = mode === 'reverse' ? 1 : mode === 'skillcard' ? 3 : (boOverride || ui.lobbyBo || 3);
+      const seriesFormat = mode === 'reverse' ? 1 : mode === 'skillcard' ? 3 : Math.max(1, Math.min(99, Number(boOverride || ui.lobbyBo || 3)));
+      const bansPerSide = mode === 'classic' ? (ui.lobbyBans || state.settings.bansPerSide || 2) : state.settings.bansPerSide;
+      const turnSeconds = mode === 'classic' ? (typeof ui.lobbyTurnSec === 'number' ? ui.lobbyTurnSec : state.settings.turnSeconds) : state.settings.turnSeconds;
+      const semiGlobal = mode === 'reverse' ? false : (document.getElementById('lobbyCheckSemiGlobal')?.checked ?? true);
+      const consumeLoadout = mode === 'classic' ? (document.getElementById('lobbyCheckConsumeLoadout')?.checked ?? true) : false;
       const newSettings = {
         ...state.settings,
         p1Name,
         p2Name,
         gameMode: mode,
         seriesFormat,
-        semiGlobal: mode !== 'reverse',
+        bansPerSide,
+        turnSeconds,
+        semiGlobal,
+        consumeLoadout,
       };
       try { localStorage.setItem('naruto_bp_settings_v3', JSON.stringify(newSettings)); } catch (_) {}
       undoStack = [];
@@ -4929,10 +5085,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.5', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.6', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v1.6.5`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v1.6.6`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -4947,7 +5103,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v1.6.5 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v1.6.6 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5516,7 +5672,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     });
 
 
-    // === v1.6.5 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+    // === v1.6.6 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -5559,10 +5715,21 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       document.getElementById('btnOpenSettings').addEventListener('click', () => {
         document.getElementById('inputP1Name').value = state.settings.p1Name;
         document.getElementById('inputP2Name').value = state.settings.p2Name;
-        document.getElementById('selectSeriesFormat').value = String(state.settings.seriesFormat);
+        const sfSel = document.getElementById('selectSeriesFormat');
+        const sfCustom = document.getElementById('inputCustomSeriesFormat');
+        if ([1,3,5,7,9].includes(state.settings.seriesFormat)) {
+          sfSel.value = String(state.settings.seriesFormat);
+          sfCustom?.classList.add('hidden');
+        } else {
+          sfSel.value = 'custom';
+          if (sfCustom) { sfCustom.value = String(state.settings.seriesFormat); sfCustom.classList.remove('hidden'); }
+        }
+        sfSel.onchange = () => { sfCustom?.classList.toggle('hidden', sfSel.value !== 'custom'); };
         document.getElementById('selectBansPerSide').value = String(state.settings.bansPerSide);
         document.getElementById('selectTurnSeconds').value = String(state.settings.turnSeconds);
         document.getElementById('checkSemiGlobal').checked = state.settings.semiGlobal;
+        const conCk = document.getElementById('checkConsumeLoadout');
+        if (conCk) conCk.checked = state.settings.consumeLoadout !== false;
         openModal('settingsModal');
       });
       document.getElementById('btnEditPools').addEventListener('click', () => {
@@ -5657,10 +5824,13 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         const newS = {
           p1Name: document.getElementById('inputP1Name').value.trim() || '玩家 1',
           p2Name: document.getElementById('inputP2Name').value.trim() || '玩家 2',
-          seriesFormat: Number(document.getElementById('selectSeriesFormat').value) || 3,
+          seriesFormat: document.getElementById('selectSeriesFormat').value === 'custom'
+            ? Math.max(1, Math.min(99, Number(document.getElementById('inputCustomSeriesFormat')?.value) || 11))
+            : (Number(document.getElementById('selectSeriesFormat').value) || 3),
           bansPerSide: Number(document.getElementById('selectBansPerSide').value) || 2,
           turnSeconds: Number(document.getElementById('selectTurnSeconds').value),
           semiGlobal: document.getElementById('checkSemiGlobal').checked,
+          consumeLoadout: document.getElementById('checkConsumeLoadout')?.checked !== false,
         };
         try { localStorage.setItem('naruto_bp_settings_v3', JSON.stringify(newS)); } catch (_) {}
         return newS;
@@ -5748,7 +5918,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v1.6.5 新增按钮与大厅事件绑定
+      // v1.6.6 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -5764,7 +5934,52 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         i2.value = tmp;
         SoundFX.click();
       });
-      document.getElementById('btnStartClassic').addEventListener('click', () => launchModeFromLobby('classic', ui.lobbyBo));
+      document.getElementById('btnEnterClassicView')?.addEventListener('click', () => {
+        ui.lobbySemiGlobal = state.settings.semiGlobal !== false;
+        ui.lobbyConsumeLoadout = state.settings.consumeLoadout !== false;
+        ui.lobbyBans = state.settings.bansPerSide || 2;
+        ui.lobbyTurnSec = state.settings.turnSeconds || 0;
+        ui.lobbyBo = state.settings.seriesFormat || 3;
+        setLobbyView('classic');
+        renderLobbyState();
+      });
+      document.getElementById('btnEnterFunView')?.addEventListener('click', () => setLobbyView('fun'));
+      document.getElementById('btnBackHomeFromClassic')?.addEventListener('click', () => setLobbyView('home'));
+      document.getElementById('btnBackHomeFromFun')?.addEventListener('click', () => setLobbyView('home'));
+      document.querySelectorAll('.classic-play-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ui.lobbyClassicPlay = btn.dataset.classicPlay;
+          renderLobbyState();
+        });
+      });
+      document.getElementById('btnLobbyBoCustom')?.addEventListener('click', () => {
+        const v = Math.max(1, Math.min(99, Number(document.getElementById('inputLobbyBoCustom')?.value) || 11));
+        ui.lobbyBo = v;
+        renderLobbyState();
+      });
+      document.getElementById('inputLobbyBoCustom')?.addEventListener('input', (e) => {
+        const v = Number(e.target.value);
+        if (v >= 1 && v <= 99) {
+          ui.lobbyBo = Math.floor(v);
+          renderLobbyState();
+        }
+      });
+      document.querySelectorAll('.lobby-ban-btn').forEach(btn => {
+        btn.addEventListener('click', () => { ui.lobbyBans = Number(btn.dataset.lobbyBan); renderLobbyState(); });
+      });
+      document.querySelectorAll('.lobby-time-btn').forEach(btn => {
+        btn.addEventListener('click', () => { ui.lobbyTurnSec = Number(btn.dataset.lobbyTime); renderLobbyState(); });
+      });
+      document.getElementById('lobbyCheckSemiGlobal')?.addEventListener('change', (e) => { ui.lobbySemiGlobal = e.target.checked; });
+      document.getElementById('lobbyCheckConsumeLoadout')?.addEventListener('change', (e) => { ui.lobbyConsumeLoadout = e.target.checked; });
+      document.getElementById('btnStartClassic').addEventListener('click', () => {
+        launchModeFromLobby('classic', ui.lobbyBo);
+        if (ui.lobbyClassicPlay === 'peer') {
+          switchModeTab('webrtc');
+          openModal('roomModal');
+          showToast('请创建或输入 4 位房间号开始联机！', 'info');
+        }
+      });
       document.getElementById('btnStartReverse').addEventListener('click', () => launchModeFromLobby('reverse', 1));
       document.getElementById('btnStartSkillCard').addEventListener('click', () => launchModeFromLobby('skillcard', 3));
       document.getElementById('btnBackToLobby').addEventListener('click', () => { ui.screen = 'lobby'; renderAll(); });
