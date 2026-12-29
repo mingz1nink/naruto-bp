@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.00</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.01</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -150,6 +150,8 @@
     .mode-hero-card:hover { transform: translateY(-4px) scale(1.012); }
     .mode-hero-group:hover .mode-hero-card:not(:hover) { opacity: .82; }
     .safe-pb { padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
+    .modal-scroll-outer { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
+    .modal-scroll-inner { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
     @media (max-width: 640px) {
       header .h-14 { height: 3rem; }
       #lobbyScreen { padding-top: .75rem; padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px)); }
@@ -169,7 +171,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.00</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.01</span>
         </div>
       </div>
 
@@ -226,7 +228,7 @@
       <div id="lobbyViewHome" class="flex flex-col items-center justify-center gap-5 sm:gap-7 min-h-[calc(100svh-8rem)]">
         <div class="text-center space-y-1.5">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] sm:text-[11px] font-black tracking-wide">
-            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.00
+            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.01
           </div>
           <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">选择模式，即刻开局</h2>
         </div>
@@ -302,7 +304,7 @@
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
               <h3 class="text-base sm:text-lg font-black text-white">武斗赛配置</h3>
             </div>
-            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.00</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.01</span>
           </div>
 
           <!-- 选择对战方式（2 张宽卡） -->
@@ -661,8 +663,8 @@
   </section>
 
   <!-- 联机房间弹窗 -->
-  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-xl rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+  <div id="roomModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-xl rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden max-h-[92svh] flex flex-col my-auto">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-base font-bold text-white flex items-center gap-2">
           <i data-lucide="wifi" class="w-4 h-4 text-sky-400"></i> 对战与在线联机设置
@@ -812,7 +814,7 @@
   </div>
 
   <!-- 赛制设置弹窗 -->
-  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-md rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-base font-bold text-white flex items-center gap-2">
@@ -893,7 +895,7 @@
   </div>
 
   <!-- 重开方式选择弹窗 -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-sm rounded-2xl border border-arena-border bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm font-bold text-white flex items-center gap-2">
@@ -919,7 +921,7 @@
   </div>
 
   <!-- 弹幕词库编辑弹窗 -->
-  <div id="tauntModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="tauntModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-lg rounded-2xl border border-rose-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -945,7 +947,7 @@
   </div>
 
   <!-- 本地生涯数据墙弹窗 -->
-  <div id="careerModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="careerModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-2xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -960,7 +962,7 @@
   </div>
 
   <!-- 22张技能卡图鉴弹窗 -->
-  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="catalogModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-3xl rounded-2xl border border-amber-500/40 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
@@ -984,12 +986,12 @@
   </div>
 
   <!-- 技能卡交互 / 抽牌 / 伊邪那岐 通用弹窗 -->
-  <div id="skillActionModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-4">
+  <div id="skillActionModal" class="hidden fixed inset-0 z-50 bg-black/80 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div id="skillActionContent" class="w-full max-w-2xl rounded-2xl border border-amber-500/50 bg-arena-panel shadow-2xl overflow-hidden"></div>
   </div>
 
   <!-- 30 秒上手指南弹窗 -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-4">
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/75 modal-scroll-outer flex items-start sm:items-center justify-center p-3 sm:p-4">
     <div class="w-full max-w-xl rounded-2xl border border-amber-500/45 bg-arena-panel shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-arena-border flex items-center justify-between">
         <h2 class="text-sm sm:text-base font-black text-white flex items-center gap-2">
@@ -3959,7 +3961,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v2.00 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v2.01 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function setLobbyView(view) {
       ui.lobbyView = view;
@@ -5245,10 +5247,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.00', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.01', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v2.00`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v2.01`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -5263,7 +5265,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v2.00 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v2.01 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5870,7 +5872,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 13. v2.00 团队车轮战 (3v3 / 5v5 / 9v9) 与裁判席模块
+    // 13. v2.01 团队车轮战 (3v3 / 5v5 / 9v9) 与裁判席模块
     // =========================================================================
     let teamDraft = {
       size: 3,
@@ -6189,7 +6191,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       });
     }
 
-    // === v2.00 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+    // === v2.01 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -6435,7 +6437,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v2.00 新增按钮与大厅事件绑定
+      // v2.01 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -6597,8 +6599,8 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
   </script>
 
   <!-- 团队赛 3v3 / 5v5 / 9v9 组队与裁判席弹窗 -->
-  <div id="teamModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 flex items-center justify-center p-3">
-    <div class="w-full max-w-[820px] max-h-[92svh] flex flex-col rounded-3xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden">
+  <div id="teamModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 modal-scroll-outer flex items-start sm:items-center justify-center p-3">
+    <div class="w-full max-w-[820px] max-h-[90svh] flex flex-col rounded-3xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden my-auto">
       <div class="px-4 sm:px-6 py-3.5 border-b border-arena-border flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">团队赛</span>
@@ -6607,7 +6609,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         <button data-close-modal="teamModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">✕</button>
       </div>
 
-      <div class="p-4 sm:p-5 space-y-3">
+      <div class="modal-scroll-inner flex-1 min-h-0 p-4 sm:p-5 space-y-3">
         <!-- 规模 + 选项 -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -6676,10 +6678,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
           联机提示：点击下方「开始团队赛」后，如需好友跨设备加入，点顶部连接状态按钮创建 4 位房间号发给队员和裁判即可（复用 `ws.narutobp.com` 专属多端通道，自动同步观战、全队消耗与裁判视角）。
         </p>
 
-        <div class="flex flex-col sm:flex-row gap-2 pt-1">
-          <button data-close-modal="teamModal" type="button" class="sm:w-28 py-2.5 rounded-xl border border-arena-border text-slate-300 hover:bg-slate-800 text-xs font-bold transition">取消</button>
-          <button id="btnStartTeamMatch" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-emerald-500 to-rose-500 hover:opacity-95 text-white text-sm font-black shadow-lg transition min-h-[44px]">开始团队车轮战 →</button>
-        </div>
+      </div>
+      <div class="shrink-0 px-4 sm:px-5 py-3 border-t border-arena-border bg-slate-950/90 flex gap-2">
+        <button data-close-modal="teamModal" type="button" class="px-4 py-2.5 rounded-xl border border-arena-border text-slate-300 hover:bg-slate-800 text-xs font-bold transition shrink-0">取消</button>
+        <button id="btnStartTeamMatch" type="button" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 via-emerald-500 to-rose-500 hover:opacity-95 text-white text-sm font-black shadow-lg transition min-h-[44px]">开始团队车轮战 →</button>
       </div>
     </div>
   </div>
