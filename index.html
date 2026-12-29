@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.01</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v2.02</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -171,7 +171,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.01</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v2.02</span>
         </div>
       </div>
 
@@ -228,7 +228,7 @@
       <div id="lobbyViewHome" class="flex flex-col items-center justify-center gap-5 sm:gap-7 min-h-[calc(100svh-8rem)]">
         <div class="text-center space-y-1.5">
           <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] sm:text-[11px] font-black tracking-wide">
-            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.01
+            <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v2.02
           </div>
           <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">选择模式，即刻开局</h2>
         </div>
@@ -261,11 +261,11 @@
           </button>
         </div>
 
-        <!-- 团队车轮战快捷入口（3v3 / 5v5 / 9v9 + 裁判席） -->
+        <!-- 团队车轮战快捷入口（3v3 / 5v5 / 7v7 / 9v9 + 裁判席） -->
         <button id="btnOpenTeamLobby" type="button" class="w-full max-w-[820px] rounded-2xl border border-emerald-500/40 bg-gradient-to-r from-sky-950/55 via-slate-900/90 to-rose-950/55 hover:border-emerald-400/75 px-4 py-3 flex items-center justify-between gap-3 transition shadow-lg">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black shrink-0">NEW</span>
-            <span class="text-sm sm:text-base font-black text-white truncate">团队车轮战 · 3v3 / 5v5 / 9v9</span>
+            <span class="text-sm sm:text-base font-black text-white truncate">团队车轮战 · 3v3 / 5v5 / 7v7 / 9v9</span>
             <span class="hidden sm:inline text-xs text-slate-300">全队共享忍者消耗 · 支持代操 · 独立裁判席</span>
           </div>
           <i data-lucide="chevron-right" class="w-4 h-4 text-emerald-300 shrink-0"></i>
@@ -304,7 +304,7 @@
               <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
               <h3 class="text-base sm:text-lg font-black text-white">武斗赛配置</h3>
             </div>
-            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.01</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[10px] font-black">v2.02</span>
           </div>
 
           <!-- 选择对战方式（2 张宽卡） -->
@@ -3961,7 +3961,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v2.01 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v2.02 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function setLobbyView(view) {
       ui.lobbyView = view;
@@ -5247,10 +5247,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.01', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v2.02', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v2.01`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v2.02`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -5265,7 +5265,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v2.01 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v2.02 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5872,7 +5872,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 13. v2.01 团队车轮战 (3v3 / 5v5 / 9v9) 与裁判席模块
+    // 13. v2.02 团队车轮战 (3v3 / 5v5 / 7v7 / 9v9) 与裁判席模块
     // =========================================================================
     let teamDraft = {
       size: 3,
@@ -6191,7 +6191,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       });
     }
 
-    // === v2.01 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+    // === v2.02 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -6437,7 +6437,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v2.01 新增按钮与大厅事件绑定
+      // v2.02 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
@@ -6598,13 +6598,13 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     window.addEventListener('DOMContentLoaded', init);
   </script>
 
-  <!-- 团队赛 3v3 / 5v5 / 9v9 组队与裁判席弹窗 -->
+  <!-- 团队赛 3v3 / 5v5 / 7v7 / 9v9 组队与裁判席弹窗 -->
   <div id="teamModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 modal-scroll-outer flex items-start sm:items-center justify-center p-3">
     <div class="w-full max-w-[820px] max-h-[90svh] flex flex-col rounded-3xl border border-emerald-500/40 bg-arena-panel shadow-2xl overflow-hidden my-auto">
       <div class="px-4 sm:px-6 py-3.5 border-b border-arena-border flex items-center justify-between gap-2 shrink-0">
         <div class="flex items-center gap-2">
           <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">团队赛</span>
-          <h3 class="text-sm sm:text-base font-black text-white">3v3 / 5v5 / 9v9 车轮战 · 裁判席</h3>
+          <h3 class="text-sm sm:text-base font-black text-white">3v3 / 5v5 / 7v7 / 9v9 车轮战 · 裁判席</h3>
         </div>
         <button data-close-modal="teamModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition">✕</button>
       </div>
@@ -6616,6 +6616,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
             <span class="text-xs font-bold text-slate-400 mr-1">规模</span>
             <button type="button" data-team-size="3" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">3v3</button>
             <button type="button" data-team-size="5" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">5v5</button>
+            <button type="button" data-team-size="7" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">7v7</button>
             <button type="button" data-team-size="9" class="team-size-btn px-3 py-1.5 rounded-xl border text-xs font-black transition">9v9</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
