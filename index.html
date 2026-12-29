@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://img.narutobp.com" crossorigin />
   <link rel="dns-prefetch" href="https://img.narutobp.com" />
-  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.3</title>
+  <title>火影忍者手游 · 武斗赛 BP 模拟器 v1.6.4</title>
   <script src="./lib/mqtt.min.js"></script>
   <script src="./lib/tailwind.js"></script>
   <script src="./lib/lucide.min.js"></script>
@@ -160,7 +160,7 @@
         </div>
         <div class="truncate flex items-center gap-2">
           <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white truncate">火影忍者手游 · 武斗赛 BP 模拟器</h1>
-          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.3</span>
+          <span class="hidden md:inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/40 shrink-0">v1.6.4</span>
         </div>
       </div>
 
@@ -219,7 +219,7 @@
           <div class="space-y-2">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[11px] font-black tracking-wide">
-                <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.3
+                <i data-lucide="zap" class="w-3 h-3"></i> 武斗赛 BP 模拟器 · v1.6.4
               </span>
               <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">465 忍者</span>
               <span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-semibold">57 秘卷 · 59 通灵</span>
@@ -1362,6 +1362,7 @@
         picks: { blue: [], red: [] },
         scrolls: { blue: [], red: [] },
         summons: { blue: [], red: [] },
+        scrollLocked: { blue: false, red: false },
         loadoutLocked: { blue: false, red: false },
         peakLocked: { blue: false, red: false },
         swapReady: { blue: false, red: false },
@@ -1769,25 +1770,45 @@
       maybeTriggerAI();
     }
 
+    function getScrollLocked(side) {
+      if (!state.game.scrollLocked) state.game.scrollLocked = { blue: false, red: false };
+      return Boolean(state.game.scrollLocked[side]);
+    }
+
+    function areBothScrollsLocked() {
+      return getScrollLocked('blue') && getScrollLocked('red');
+    }
+
     function confirmOneLoadoutItem(side, kind, itemId) {
       if (!canIActForSeat(side) || state.game.loadoutLocked[side]) return;
-      if (kind === 'scroll') {
+      if (!state.game.scrollLocked) state.game.scrollLocked = { blue: false, red: false };
+      const bothScLocked = areBothScrollsLocked();
+
+      if (!bothScLocked) {
+        // 阶段 3：暗选秘卷（双方都确认秘卷前不能选通灵）
+        if (kind !== 'scroll') {
+          showToast('请先由双方确认各自 3 个秘卷并揭晓后，再选择通灵兽', 'error');
+          return;
+        }
+        if (state.game.scrollLocked[side]) return;
         if (!isScrollAvailableFor(itemId, side)) {
           showToast('该秘卷已在大场前序小局使用过（半全局锁定）', 'error');
           return;
         }
         const list = state.game.scrolls[side];
         if (list.includes(itemId)) { showToast('该秘卷已确认选定', 'error'); return; }
-        if (list.length >= 3) { showToast('已选满 3 个秘卷，请切换至通灵兽', 'error'); return; }
+        if (list.length >= 3) { showToast('已选满 3 个秘卷', 'error'); return; }
         pushUndoSnapshot('秘卷确认');
         list.push(itemId);
         ui.pendingLoadoutId = null;
         SoundFX.pick();
-        if (list.length === 3 && state.game.summons[side].length < 3) {
-          ui.loadoutTab = 'summon';
-          ui.summonPage = 1;
+        if (list.length === 3) {
+          lockScrolls(side);
+          return;
         }
       } else {
+        // 阶段 4：双方秘卷已揭晓 -> 暗选通灵
+        if (kind !== 'summon') return;
         const list = state.game.summons[side];
         if (list.includes(itemId)) { showToast('该通灵兽已确认选定', 'error'); return; }
         if (list.length >= 3) { showToast('已选满 3 只通灵兽', 'error'); return; }
@@ -1795,35 +1816,80 @@
         list.push(itemId);
         ui.pendingLoadoutId = null;
         SoundFX.pick();
-        if (list.length === 3 && state.game.scrolls[side].length < 3) {
-          ui.loadoutTab = 'scroll';
-          ui.scrollPage = 1;
+        if (list.length === 3) {
+          lockLoadout(side);
+          return;
         }
-      }
-
-      // 选满 3 秘卷 + 3 通灵后自动完成本方锁定
-      if (state.game.scrolls[side].length === 3 && state.game.summons[side].length === 3) {
-        lockLoadout(side);
-        return;
       }
 
       broadcastFullState();
       renderAll();
     }
 
-    function autoFillLoadoutFor(side, lockImmediately = false) {
+    function autoFillScrollsFor(side, lockImmediately = false) {
+      if (!state.game.scrollLocked) state.game.scrollLocked = { blue: false, red: false };
       const preferred = ['sc_93904', 'sc_93703', 'sc_93911', 'sc_93905', 'sc_93902', 'sc_93104', 'sc_93501', 'sc_93101'];
       const availScrolls = [
         ...preferred.map(id => getScroll(id)).filter(s => s && isScrollAvailableFor(s.id, side)),
         ...SCROLLS.filter(s => !preferred.includes(s.id) && isScrollAvailableFor(s.id, side)),
       ];
       state.game.scrolls[side] = availScrolls.slice(0, 3).map(s => s.id);
+      ui.pendingLoadoutId = null;
+      if (lockImmediately) state.game.scrollLocked[side] = true;
+    }
+
+    function autoFillSummonsFor(side, lockImmediately = false) {
       state.game.summons[side] = ['su_92017', 'su_92010', 'su_92005'];
       ui.pendingLoadoutId = null;
       if (lockImmediately) state.game.loadoutLocked[side] = true;
     }
 
-    // 锁定秘卷通灵后直接进入 result（双方全部选满前互相保密）
+    function autoFillLoadoutFor(side, lockImmediately = false) {
+      autoFillScrollsFor(side, lockImmediately);
+      autoFillSummonsFor(side, lockImmediately);
+    }
+
+    function lockScrolls(side) {
+      if (!canIActForSeat(side)) return;
+      if (!state.game.scrollLocked) state.game.scrollLocked = { blue: false, red: false };
+      if (state.game.scrolls[side].length < 3) {
+        showToast('请逐个确认满 3 个秘卷', 'error');
+        return;
+      }
+      state.game.scrollLocked[side] = true;
+      ui.pendingLoadoutId = null;
+      SoundFX.pick();
+      addLog(`${seatPlayer(side).name} 已确认锁定本局 3 个秘卷。`, side);
+
+      if (net.mode === 'local' && side === 'blue' && !state.game.scrollLocked.red) {
+        ui.localLoadoutSide = 'red';
+        ui.loadoutTab = 'scroll';
+        ui.scrollPage = 1;
+      }
+
+      if (areBothScrollsLocked()) {
+        // 双方秘卷同时揭晓，自动切入通灵选择阶段！
+        ui.loadoutTab = 'summon';
+        ui.summonPage = 1;
+        if (net.mode === 'local') ui.localLoadoutSide = 'blue';
+        state.game.timeLeft = state.settings.turnSeconds ? Math.max(45, state.settings.turnSeconds) : 0;
+        SoundFX.win();
+        const bNames = state.game.scrolls.blue.map(id => getScroll(id)?.short || '').filter(Boolean).join('/');
+        const rNames = state.game.scrolls.red.map(id => getScroll(id)?.short || '').filter(Boolean).join('/');
+        addLog(`第 ${state.series.gameNumber} 局双方秘卷已同步揭晓！${seatPlayer('blue').name}【${bNames}】 vs ${seatPlayer('red').name}【${rNames}】—— 现进入通灵兽暗选阶段。`, 'system');
+        showToast('双方秘卷已揭晓！现在进入通灵暗选', 'success');
+        if (net.mode === 'ai') {
+          const aiSeat = getMySeat() === 'blue' ? 'red' : 'blue';
+          autoFillSummonsFor(aiSeat, true);
+        }
+      }
+
+      broadcastFullState();
+      renderAll();
+      restartTimer();
+    }
+
+    // 锁定通灵后进入 result（双方全部选满前互相保密）
     function lockLoadout(side) {
       if (!canIActForSeat(side)) return;
       if (state.game.scrolls[side].length < 3 || state.game.summons[side].length < 3) {
@@ -1833,12 +1899,11 @@
       state.game.loadoutLocked[side] = true;
       ui.pendingLoadoutId = null;
       SoundFX.pick();
-      addLog(`${seatPlayer(side).name} 已完成本局全部 3 秘卷 + 3 通灵暗选确认。`, side);
+      addLog(`${seatPlayer(side).name} 已完成本局 3 只通灵兽暗选确认。`, side);
 
       if (net.mode === 'local' && side === 'blue' && !state.game.loadoutLocked.red) {
         ui.localLoadoutSide = 'red';
-        ui.loadoutTab = 'scroll';
-        ui.scrollPage = 1;
+        ui.loadoutTab = 'summon';
         ui.summonPage = 1;
       }
 
@@ -1846,7 +1911,7 @@
         state.game.phase = 'result';
         state.game.timeLeft = 0;
         SoundFX.win();
-        addLog(`第 ${state.series.gameNumber} 局双方秘卷通灵全部就绪，正式同步揭晓！`, 'system');
+        addLog(`第 ${state.series.gameNumber} 局双方通灵兽全部就绪，正式同步揭晓！`, 'system');
       }
 
       broadcastFullState();
@@ -1856,16 +1921,18 @@
 
     function enterLoadoutPhase() {
       state.game.phase = 'loadout';
+      state.game.scrollLocked = { blue: false, red: false };
+      state.game.loadoutLocked = { blue: false, red: false };
       state.game.timeLeft = state.settings.turnSeconds ? Math.max(45, state.settings.turnSeconds) : 0;
       ui.localLoadoutSide = 'blue';
       ui.loadoutTab = 'scroll';
       ui.pendingLoadoutId = null;
       ui.scrollPage = 1;
       ui.summonPage = 1;
-      addLog('忍者 BP 完成（出场顺序已固定）！双方进入秘卷与通灵暗选阶段（选1个确认1个，选完前对手不可见）。', 'system');
+      addLog('忍者 BP 完成！先进入【暗选秘卷】（双方锁定后同步揭晓，再选通灵兽）。', 'system');
       if (net.mode === 'ai') {
         const aiSeat = getMySeat() === 'blue' ? 'red' : 'blue';
-        autoFillLoadoutFor(aiSeat, true);
+        autoFillScrollsFor(aiSeat, true);
       }
       broadcastFullState();
       renderAll();
@@ -1875,6 +1942,7 @@
     // 技能卡模式：直接跳过秘卷与通灵选择，一步进入开打对战面板
     function enterSkillCardBattlePhase() {
       state.game.phase = 'result';
+      state.game.scrollLocked = { blue: true, red: true };
       state.game.loadoutLocked = { blue: true, red: true };
       state.game.timeLeft = 0;
       SoundFX.win();
@@ -2207,8 +2275,11 @@
         banner.className = `mt-1 text-xs sm:text-sm font-bold ${step.side === 'blue' ? 'text-sky-300' : 'text-rose-300'}`;
         banner.textContent = `${posText}【${sideName}】${actionText} (${g.stepIndex + 1}/${g.steps.length})${!isMine ? ' · 等待对手' : ''}`;
       } else if (g.phase === 'loadout') {
-        banner.className = 'mt-1 text-xs sm:text-sm font-bold text-amber-300';
-        banner.textContent = '暗选配置：逐个确认 3 秘卷 + 3 通灵（全部选完前对手不可见）';
+        const bothSc = areBothScrollsLocked();
+        banner.className = `mt-1 text-xs sm:text-sm font-bold ${bothSc ? 'text-indigo-300' : 'text-amber-300'}`;
+        banner.textContent = bothSc
+          ? '秘卷已揭晓 · 暗选通灵：确认 3 只通灵兽（全部确认前对手不可见）'
+          : '暗选秘卷：双方各选 3 个秘卷（锁定后同步揭晓，再选通灵）';
       } else {
         banner.className = 'mt-1 text-xs sm:text-sm font-bold text-emerald-300';
         banner.textContent = state.series.seriesWinner
@@ -2221,10 +2292,12 @@
         { key: 'publicBan', label: `公Ban(${state.series.publicBans.length})` },
         { key: 'ban', label: '1. 1-2-1禁用' },
         { key: 'pick', label: '2. 1-2-2-1选忍' },
-        { key: 'loadout', label: '3. 暗选秘卷通灵' },
-        { key: 'result', label: '4. 阵容揭晓' },
+        { key: 'scroll', label: '3. 暗选秘卷' },
+        { key: 'summon', label: '4. 暗选通灵' },
+        { key: 'result', label: '5. 阵容揭晓' },
       ];
-      const curIdx = phases.findIndex(p => p.key === g.phase);
+      const activePhaseKey = g.phase === 'loadout' ? (areBothScrollsLocked() ? 'summon' : 'scroll') : g.phase;
+      const curIdx = phases.findIndex(p => p.key === activePhaseKey);
       document.getElementById('stepTracker').innerHTML = phases.map((p, i) => {
         const cls = i < curIdx
           ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
@@ -2301,16 +2374,24 @@
         }
         document.getElementById(`${side}PickSlots`).innerHTML = pickHtml;
 
-        const lStatus = document.getElementById(`${side}LoadoutStatus`);
-        lStatus.textContent = g.loadoutLocked[side] ? '已确认(6/6)' : g.phase === 'loadout' ? `暗选中(${g.scrolls[side].length + g.summons[side].length}/6)` : '待配置';
-        lStatus.className = `text-[10px] font-semibold ${g.loadoutLocked[side] ? 'text-emerald-400' : 'text-slate-500'}`;
-
-        // 暗选保密规则：在双方全部选满 3 秘卷 + 3 通灵前，对手不可见具体内容
+        const bothScLocked = areBothScrollsLocked();
         const bothLocked = g.loadoutLocked.blue && g.loadoutLocked.red;
+        const lStatus = document.getElementById(`${side}LoadoutStatus`);
+        lStatus.textContent = g.loadoutLocked[side]
+          ? '全部确认(6/6)'
+          : g.phase === 'loadout'
+          ? (!bothScLocked
+              ? (getScrollLocked(side) ? '秘卷已锁(3/3)' : `秘卷暗选中(${g.scrolls[side].length}/3)`)
+              : (g.loadoutLocked[side] ? '通灵已锁(3/3)' : `通灵暗选中(${g.summons[side].length}/3)`))
+          : '待配置';
+        lStatus.className = `text-[10px] font-semibold ${g.loadoutLocked[side] || (!bothScLocked && getScrollLocked(side)) ? 'text-emerald-400' : 'text-slate-500'}`;
+
+        // 独立保密规则：秘卷双方锁定后即刻公开；通灵双方锁定后才公开
         const isCurrentLocalSide = net.mode === 'local' && ui.localLoadoutSide === side;
-        const canViewSideLoadout = bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
+        const canViewSideScrolls = bothScLocked || bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
+        const canViewSideSummons = bothLocked || g.phase === 'result' || (net.mode === 'local' ? isCurrentLocalSide : canIActForSeat(side));
         const scList = g.scrolls[side];
-        document.getElementById(`${side}ScrollSlots`).innerHTML = !canViewSideLoadout && g.phase === 'loadout'
+        document.getElementById(`${side}ScrollSlots`).innerHTML = !canViewSideScrolls && g.phase === 'loadout'
           ? `<span class="text-[11px] text-amber-400/80 italic">🔒 暗选保密中 (${scList.length}/3)</span>`
           : scList.length
           ? scList.map(id => {
@@ -2320,8 +2401,8 @@
           : `<span class="text-[11px] text-slate-600">未选择</span>`;
 
         const suList = g.summons[side];
-        document.getElementById(`${side}SummonSlots`).innerHTML = !canViewSideLoadout && g.phase === 'loadout'
-          ? `<span class="text-[11px] text-indigo-400/80 italic">🔒 暗选保密中 (${suList.length}/3)</span>`
+        document.getElementById(`${side}SummonSlots`).innerHTML = !canViewSideSummons && g.phase === 'loadout'
+          ? `<span class="text-[11px] text-indigo-400/80 italic">${bothScLocked ? `🔒 暗选保密中 (${suList.length}/3)` : '等待秘卷揭晓'}</span>`
           : suList.length
           ? suList.map(id => {
               const s = getSummon(id);
@@ -2925,10 +3006,15 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
     // 方案 A：秘卷 / 通灵双标签切换 + 每页 16 个(4×4)零滚动 + 选1个确认1个 + 选完前对手不可见
     function renderLoadoutStage(container) {
       const side = net.mode === 'local' ? ui.localLoadoutSide : getMySeat();
-      const locked = state.game.loadoutLocked[side];
+      const oppSide = side === 'blue' ? 'red' : 'blue';
+      const bothScLocked = areBothScrollsLocked();
+      const stageKind = bothScLocked ? 'summon' : 'scroll';
+      const isScrollTab = stageKind === 'scroll';
+      ui.loadoutTab = stageKind;
+
+      const stageLocked = isScrollTab ? getScrollLocked(side) : state.game.loadoutLocked[side];
       const scPicked = state.game.scrolls[side];
       const suPicked = state.game.summons[side];
-      const isScrollTab = ui.loadoutTab === 'scroll';
       const isBO7Plus = state.settings.seriesFormat >= 7;
 
       const sq = ui.scrollSearch.trim().toLowerCase();
@@ -2947,39 +3033,60 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
         ? (isScrollTab ? getScroll(ui.pendingLoadoutId) : getSummon(ui.pendingLoadoutId))
         : null;
       const currentPickedCount = isScrollTab ? scPicked.length : suPicked.length;
-      const canConfirmPending = !locked && pendingItem && currentPickedCount < 3;
+      const canConfirmPending = !stageLocked && pendingItem && currentPickedCount < 3;
+
+      const revealedScrollsBanner = bothScLocked ? `
+        <div class="mb-2.5 p-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">双方秘卷已揭晓</span>
+            <span class="text-slate-300 font-bold">${escapeHtml(seatPlayer(oppSide).name)}：</span>
+            ${state.game.scrolls[oppSide].map(id => {
+              const s = getScroll(id);
+              return s ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-500/15 border border-rose-400/40 text-rose-200 font-bold"><img src="${s.img}" alt="${s.short}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-4 h-4 rounded object-cover" />${s.short}</span>` : '';
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-slate-400 font-semibold">我方：</span>
+            ${scPicked.map(id => {
+              const s = getScroll(id);
+              return s ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold">${s.short}</span>` : '';
+            }).join('')}
+          </div>
+        </div>
+      ` : '';
 
       container.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
           <div>
-            <h3 class="text-sm font-extrabold text-white">暗选配置：选 1 个确认 1 个（全部选满前对手不可见）</h3>
-            <p class="text-[11px] text-slate-400">正在为【${seatPlayer(side).name}】配置秘卷与通灵${isBO7Plus ? '（BO7/BO9 秘卷不锁定可重选）' : state.settings.semiGlobal ? '（秘卷遵循半全局锁定）' : ''}</p>
+            <h3 class="text-sm font-extrabold text-white">${isScrollTab ? '第 3 步 · 暗选秘卷（双方锁定后揭晓，再选通灵）' : '第 4 步 · 暗选通灵兽（已公开双方秘卷，选满后揭晓开打）'}</h3>
+            <p class="text-[11px] text-slate-400">正在为【${seatPlayer(side).name}】${isScrollTab ? '配置 3 个秘卷' : '配置 3 只通灵兽'}${isScrollTab && isBO7Plus ? '（BO7/BO9 秘卷不锁定可重选）' : isScrollTab && state.settings.semiGlobal ? '（秘卷遵循半全局锁定）' : ''}</p>
           </div>
           ${net.mode === 'local' ? `
             <div class="flex rounded-lg bg-slate-900 p-0.5 border border-arena-border">
-              <button data-loadout-side="blue" class="px-2.5 py-1 rounded-md text-xs font-bold transition ${side === 'blue' ? 'bg-sky-600 text-white' : 'text-slate-400'}">${seatPlayer('blue').name} ${state.game.loadoutLocked.blue ? '✓' : `(${state.game.scrolls.blue.length + state.game.summons.blue.length}/6)`}</button>
-              <button data-loadout-side="red" class="px-2.5 py-1 rounded-md text-xs font-bold transition ${side === 'red' ? 'bg-rose-600 text-white' : 'text-slate-400'}">${seatPlayer('red').name} ${state.game.loadoutLocked.red ? '✓' : `(${state.game.scrolls.red.length + state.game.summons.red.length}/6)`}</button>
+              <button data-loadout-side="blue" class="px-2.5 py-1 rounded-md text-xs font-bold transition ${side === 'blue' ? 'bg-sky-600 text-white' : 'text-slate-400'}">${seatPlayer('blue').name} ${isScrollTab ? (getScrollLocked('blue') ? '✓' : `(${state.game.scrolls.blue.length}/3)`) : (state.game.loadoutLocked.blue ? '✓' : `(${state.game.summons.blue.length}/3)`)}</button>
+              <button data-loadout-side="red" class="px-2.5 py-1 rounded-md text-xs font-bold transition ${side === 'red' ? 'bg-rose-600 text-white' : 'text-slate-400'}">${seatPlayer('red').name} ${isScrollTab ? (getScrollLocked('red') ? '✓' : `(${state.game.scrolls.red.length}/3)`) : (state.game.loadoutLocked.red ? '✓' : `(${state.game.summons.red.length}/3)`)}</button>
             </div>
           ` : ''}
         </div>
 
-        <!-- 方案 A 双标签切换 -->
+        ${revealedScrollsBanner}
+
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div class="flex rounded-xl bg-slate-900 p-1 border border-arena-border gap-1">
-            <button data-loadout-tab="scroll" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${isScrollTab ? 'bg-amber-500 text-slate-950' : 'text-slate-300 hover:text-white'}">
-              1. 选秘卷 (${scPicked.length}/3)${scPicked.length === 3 ? ' ✓' : ''}
-            </button>
-            <button data-loadout-tab="summon" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${!isScrollTab ? 'bg-indigo-500 text-white' : 'text-slate-300 hover:text-white'}">
-              2. 选通灵 (${suPicked.length}/3)${suPicked.length === 3 ? ' ✓' : ''}
-            </button>
+          <div class="flex items-center gap-1.5 text-xs font-extrabold">
+            <span class="px-3 py-1.5 rounded-lg border ${isScrollTab ? 'bg-amber-500 text-slate-950 border-amber-400' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'}">
+              1. 秘卷 (${scPicked.length}/3)${bothScLocked ? ' ✓已揭晓' : getScrollLocked(side) ? ' ✓已锁' : ''}
+            </span>
+            <span class="text-slate-600">→</span>
+            <span class="px-3 py-1.5 rounded-lg border ${!isScrollTab ? 'bg-indigo-500 text-white border-indigo-400' : 'bg-slate-900 text-slate-500 border-arena-border'}">
+              2. 通灵 (${suPicked.length}/3)${state.game.loadoutLocked[side] ? ' ✓已锁' : !bothScLocked ? ' 待秘卷揭晓' : ''}
+            </span>
           </div>
           <div class="flex items-center gap-2">
             <input id="loadoutSearchInput" type="text" value="${(isScrollTab ? ui.scrollSearch : ui.summonSearch).replace(/"/g, '&quot;')}" placeholder="${isScrollTab ? '搜秘卷（如 霸体/散）...' : '搜通灵（如 熊猫/蜃）...'}" class="w-40 bg-slate-900 border border-arena-border rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
-            ${!locked ? `<button id="btnAutoLoadout" class="px-2.5 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 text-xs font-bold shrink-0">一键推荐</button>` : ''}
+            ${!stageLocked ? `<button id="btnAutoLoadout" class="px-2.5 py-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 text-sky-300 hover:bg-sky-500/20 text-xs font-bold shrink-0">${isScrollTab ? '推荐秘卷' : '推荐通灵'}</button>` : ''}
           </div>
         </div>
 
-        <!-- 已确认槽位条 -->
         <div class="mb-2.5 p-2 rounded-xl bg-slate-950/60 border border-arena-border/70 flex flex-wrap items-center gap-2 text-[11px]">
           <span class="text-slate-400 font-semibold">${isScrollTab ? '已确认秘卷：' : '已确认通灵：'}</span>
           ${[0, 1, 2].map(i => {
@@ -2990,10 +3097,10 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
           }).join('')}
         </div>
 
-        ${locked ? `
+        ${stageLocked ? `
           <div class="py-10 px-4 rounded-xl border border-emerald-500/30 bg-emerald-950/20 text-center space-y-2">
-            <div class="text-sm font-extrabold text-emerald-300">✓ 【${seatPlayer(side).name}】已完成全部 3 秘卷 + 3 通灵暗选！</div>
-            <p class="text-xs text-slate-400">正在等待另一位玩家完成全部 6 项确认，完成后双方阵容将同时揭晓...</p>
+            <div class="text-sm font-extrabold text-emerald-300">✓ 【${seatPlayer(side).name}】已确认锁定 3 ${isScrollTab ? '个秘卷' : '只通灵兽'}！</div>
+            <p class="text-xs text-slate-400">${isScrollTab ? '正在等待对手确认秘卷；双方锁定后将立刻公开对方秘卷，再进入通灵选择...' : '正在等待对手确认通灵兽；双方锁定后将同时揭晓并开打...'}</p>
           </div>
         ` : `
           <div class="rounded-xl border border-arena-border/70 bg-slate-950/50 p-3">
@@ -3014,7 +3121,7 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
                           ? 'bg-slate-900/40 border-slate-800 opacity-35 cursor-not-allowed'
                           : 'bg-slate-900/80 border-arena-border hover:border-slate-400 text-slate-200'
                       }">
-                        <img src="${s.img}" alt="${s.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950 border border-white/10" />
+                        <img src="${s.img}" alt="${s.name}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950 border border-white/10" />
                         <div class="min-w-0 flex-1">
                           <div class="text-xs font-bold truncate">${s.short}</div>
                           <div class="text-[10px] text-slate-400 truncate">${confirmed ? '✓ 已确认' : !avail ? '前局已用' : s.name}</div>
@@ -3033,7 +3140,7 @@ ${renderPaginationBar('pool', ui.poolPage, totalPages, filtered.length, '名')}
                           ? 'bg-indigo-500/25 border-indigo-400 ring-2 ring-indigo-400/50 text-white'
                           : 'bg-slate-900/80 border-arena-border hover:border-slate-400 text-slate-200'
                       }">
-                        <img src="${s.img}" alt="${s.name}" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950 border border-white/10" />
+                        <img src="${s.img}" alt="${s.name}" decoding="async" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-8 h-8 rounded object-cover shrink-0 bg-slate-950 border border-white/10" />
                         <div class="min-w-0 flex-1">
                           <div class="text-xs font-bold truncate">${s.name}</div>
                           <div class="text-[10px] text-slate-400 truncate">${confirmed ? '✓ 已确认' : '点击预选'}</div>
@@ -3048,9 +3155,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
           <div class="mt-3 pt-3 border-t border-arena-border flex flex-col sm:flex-row items-center justify-between gap-2.5">
             <div class="text-xs text-slate-300">
               ${pendingItem
-                ? `已预选：<strong class="text-white">${isScrollTab ? pendingItem.name : pendingItem.name}</strong>，点击右侧确认锁定此项`
-                : currentPickedCount >= 3
-                ? `本栏已选满 3 项，请点击上方切换至【${isScrollTab ? '2. 选通灵' : '1. 选秘卷'}】`
+                ? `已预选：<strong class="text-white">${pendingItem.name}</strong>，点击右侧确认锁定此项`
                 : `请点击上方选择一个${isScrollTab ? '秘卷' : '通灵兽'}，然后逐个确认（第 ${currentPickedCount + 1}/3 个）`}
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
@@ -3078,21 +3183,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
           if (ni) { ni.focus(); ni.setSelectionRange(pos, pos); }
         });
       }
-      container.querySelectorAll('[data-loadout-tab]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          ui.loadoutTab = btn.dataset.loadoutTab;
-          ui.pendingLoadoutId = null;
-          SoundFX.click();
-          renderCenterStage();
-        });
-      });
       container.querySelectorAll('[data-loadout-side]').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.localLoadoutSide = btn.dataset.loadoutSide;
-          ui.loadoutTab = 'scroll';
           ui.pendingLoadoutId = null;
-          ui.scrollPage = 1;
-          ui.summonPage = 1;
           renderAll();
         });
       });
@@ -3115,14 +3209,19 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const confirmOneBtn = document.getElementById('btnConfirmOneLoadout');
       if (confirmOneBtn) {
         confirmOneBtn.addEventListener('click', () => {
-          if (ui.pendingLoadoutId) confirmOneLoadoutItem(side, isScrollTab ? 'scroll' : 'summon', ui.pendingLoadoutId);
+          if (ui.pendingLoadoutId) confirmOneLoadoutItem(side, stageKind, ui.pendingLoadoutId);
         });
       }
       const autoBtn = document.getElementById('btnAutoLoadout');
       if (autoBtn) {
         autoBtn.addEventListener('click', () => {
-          autoFillLoadoutFor(side, false);
-          lockLoadout(side);
+          if (isScrollTab) {
+            autoFillScrollsFor(side, false);
+            lockScrolls(side);
+          } else {
+            autoFillSummonsFor(side, false);
+            lockLoadout(side);
+          }
         });
       }
     }
@@ -3570,7 +3669,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
 
 
     // =========================================================================
-    // 10. v1.6.3 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
+    // 10. v1.6.4 新增模块：电竞大厅 / 嘲讽弹幕 / 生涯墙 / PNG 战报 / 巅峰对决 / 22张技能卡系统
     // =========================================================================
     function renderLobbyState() {
       const p1In = document.getElementById('lobbyP1Name');
@@ -4807,10 +4906,10 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
       const activeRules = (g.skillState?.activeCombatEffects || []).filter(e => !e.negated).map(e => `${e.actorName}:${e.cardName}`).join(' · ');
       ctx.fillStyle = '#94a3b8';
       ctx.font = '15px "Microsoft YaHei", sans-serif';
-      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.3', 44, 610);
+      ctx.fillText(activeRules ? `本局实战卡：${activeRules}` : '火影忍者手游 · 武斗赛 BP 模拟器 v1.6.4', 44, 610);
       ctx.textAlign = 'right';
       ctx.fillStyle = '#64748b';
-      ctx.fillText(`生成时间 ${formatNow()} · v1.6.3`, 1156, 610);
+      ctx.fillText(`生成时间 ${formatNow()} · v1.6.4`, 1156, 610);
 
       try {
         const url = c.toDataURL('image/png');
@@ -4825,7 +4924,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
     // =========================================================================
-    // 11. v1.6.3 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
+    // 11. v1.6.4 公开正式版模块：赛点氛围 / 常驻正式投降确认 / 正式版大场结算页
     // =========================================================================
     function renderMatchPointAndSurrenderUI() {
       const s = state.series;
@@ -5205,7 +5304,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
     }
 
 
-    // === v1.6.3 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
+    // === v1.6.4 头像极速预热引擎（大厅空闲预加载 + 翻页提前预读） ===
     const _preloadedImgSet = new Set();
     function preloadAvatarUrls(urls, maxBatch = 6) {
       const queue = urls.filter(u => u && !_preloadedImgSet.has(u));
@@ -5437,7 +5536,7 @@ ${renderPaginationBar('loadout', isScrollTab ? ui.scrollPage : ui.summonPage, is
         }
       });
 
-      // v1.6.3 新增按钮与大厅事件绑定
+      // v1.6.4 新增按钮与大厅事件绑定
       document.querySelectorAll('.lobby-bo-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           ui.lobbyBo = Number(btn.dataset.lobbyBo) || 3;
